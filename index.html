@@ -18,12 +18,10 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}th{text
 .small{font-size:12px;color:#94a3b8}.rowdone{opacity:.55}.rowdone td:first-child{text-decoration:line-through}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .kpi{background:#16213d;border:1px solid #26314d;border-radius:14px;padding:14px}.kpi b{font-size:26px}
-.sticky-eq{position:sticky;top:var(--header-h,110px);z-index:4;background:#111c33;margin:-16px -16px 0;padding:14px 16px 12px;border-bottom:1px solid #26314d}
-#content .panel table thead th{top:var(--header-h,110px)}
-#alertList .panel table thead th{top:var(--header-h,110px)}
-body.scrolled .sticky-eq{display:none}
-body.scrolled #content .panel table thead th{top:var(--header-h,110px)}
-body.scrolled #alertList .panel table thead th{top:var(--header-h,110px)}
+header{position:static}
+thead th{position:sticky;top:0;background:#0b1226;z-index:3;box-shadow:0 2px 0 #334155}
+#content .panel table thead th{position:sticky;top:0}
+#alertList .panel table thead th{position:sticky;top:0}
 .hrow{display:flex;gap:14px;align-items:center;flex-wrap:wrap;width:100%}
 header .top{flex:none;margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 header .card{flex:none;width:150px;min-width:0}
@@ -219,8 +217,7 @@ function doTask(eqId,idx){const eq=DATA.find(e=>e.id===eqId);const t=eq.tasks[id
 function undo(k){delete doneMap[k];save();render();}
 function resetAll(){if(confirm('Réinitialiser les validations et compteurs ?')){localStorage.removeItem('pms_indian_v1');location.reload();}}
 function exportCSV(){const eq=DATA[currentTab];let csv='Equipement;Tache;Page;Intervalle;Last Done;Due;Restant;Statut\n';eq.tasks.forEach(t=>{const c=calc(eq,t);csv+=`"${titleOf(eq)}";"${t.name}";${t.page||''};${t.interval||''};${t.last||''};${c.due||t.due||''};${c.remain} ${c.unit};${c.status}\n`});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='PMS_'+eq.id+'.csv';a.click();}
-window.addEventListener('resize',setStickyTop);setStickyTop();setTimeout(setStickyTop,200);applyPMSName();window.addEventListener('scroll',()=>{document.body.classList.toggle('scrolled',window.scrollY>120);},{passive:true});
-document.getElementById('q').addEventListener('input',render);document.getElementById('fStatus').addEventListener('change',render);document.getElementById('fInt').addEventListener('change',render);render();
+window.addEventListener('resize',setStickyTop);setStickyTop();setTimeout(setStickyTop,200);applyPMSName();document.getElementById('q').addEventListener('input',render);document.getElementById('fStatus').addEventListener('change',render);document.getElementById('fInt').addEventListener('change',render);render();
 
 /* ===== SYNCHRONISATION SUPABASE ENTRE APPAREILS ===== */
 let syncCfg=null, syncActive=false, syncTimer=null, syncPollTimer=null, syncPulling=false;
