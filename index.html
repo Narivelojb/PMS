@@ -43,6 +43,14 @@ header .card{flex:none;width:150px;min-width:0}
 .syncpanel.open{display:block}
 .syncpanel textarea{width:100%;min-height:90px;background:#0b1220;color:#e2e8f0;border:1px solid #334155;border-radius:10px;padding:10px;font-size:13px}
 .syncpanel input{width:100%;background:#0b1220;color:#e2e8f0;border:1px solid #334155;border-radius:10px;padding:10px;font-size:14px}
+.hist-list{border:1px solid #26314d;border-radius:12px;margin-top:12px;overflow:hidden}
+.hist-list summary{padding:13px 14px;cursor:pointer;font-weight:800;background:#0b1220;list-style:none}
+.hist-list summary::-webkit-details-marker{display:none}
+.hist-list summary:hover{background:#16213a}
+.hist-list[open] summary{background:#16213a}
+.hist-eqbtns{display:flex;flex-wrap:wrap;gap:8px;padding:12px}
+.hist-eqbtns button{padding:10px 14px;border-radius:10px}
+.hist-eqbtns button.on{background:#0369a1;border-color:#0369a1}
 details{margin-top:10px}summary{cursor:pointer;font-weight:700}
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:99;display:none;align-items:center;justify-content:center;padding:16px}.overlay.show{display:flex}.modal{background:#16213d;border:1px solid #38bdf8;border-radius:16px;padding:20px;width:100%;max-width:420px}.modal h3{margin:0 0 12px}.modal label{font-size:12px;color:#94a3b8;display:block;margin:10px 0 4px}.modal input{width:100%;font-size:16px}.modal .row{display:flex;gap:10px;margin-top:16px}.modal .row button{flex:1}
 @media(max-width:700px){table{font-size:12px}.hideM{display:none}}
@@ -141,6 +149,19 @@ function renderTabs(){
 
 let alertView=null;
 let eqView=null;
+let histSelected=null;
+function histTableHtml(eqId){
+ const e=DATA.find(x=>x.id===eqId)||DATA[currentTab];
+ const hh=hist.filter(x=>x.eq===e.id).slice(-20).reverse();
+ return `<h3 style="margin:14px 0 8px">🕘 ${titleOf(e)} (${hh.length})</h3><table><tr><th>Date</th><th>Tâche</th><th>Heures compteur</th><th>Technicien</th></tr>${hh.map(x=>`<tr><td>${x.date}</td><td>${x.task}</td><td>${x.hours}</td><td>${x.tech}</td></tr>`).join('')||'<tr><td colspan="4">Aucune maintenance validée pour cet appareil.</td></tr>'}</table>`;
+}
+function selectHistEq(eqId){
+ histSelected=eqId;
+ const disp=document.getElementById('histDisplay');if(disp)disp.innerHTML=histTableHtml(eqId);
+ const dl=document.getElementById('histList');if(dl)dl.open=false;
+ const sum=document.getElementById('histListSummary');if(sum)sum.textContent='▶ Choisir un appareil — '+titleOf(DATA.find(x=>x.id===eqId)||DATA[currentTab]);
+ document.querySelectorAll('.hist-eqbtns button').forEach(function(b){b.classList.toggle('on',b.dataset.eq===eqId);});
+}
 function showAlertList(type){eqView=null;alertView=(alertView===type?null:type);render();setTimeout(()=>{const el=document.getElementById('alertList');if(el&&alertView)el.scrollIntoView({behavior:'smooth',block:'start'});},60);}
 function showEqList(status){alertView=null;eqView=(eqView===status?null:status);render();setTimeout(()=>{const el=document.getElementById('alertList');if(el&&eqView)el.scrollIntoView({behavior:'smooth',block:'start'});},60);}
 function toggleGear(e){e.stopPropagation();document.getElementById('gearMenu').classList.toggle('open');}
@@ -197,7 +218,10 @@ function render(){
  <table><thead><tr><th>TÂCHE</th><th class="noprint">MODIFIER</th><th>INTERVALLE</th><th>LAST DONE</th><th>DUE</th><th>RESTANT</th><th>PROGRESSION</th><th>STATUT</th><th class="noprint">ACTION</th></tr></thead><tbody>
  ${rows.map(r=>{const done=!!doneMap[r.key];const label=r.c.status==='late'?'EN RETARD':r.c.status==='soon'?'À SURVEILLER':'OK';const cls=r.c.status;return `<tr class="${done?'rowdone':''}"><td><b>${r.t.name}</b>${r.t.weeks?`<div class="small">Semaines: ${r.t.weeks.join(' • ')}</div>`:''}</td><td class="noprint"><button class="ghost" title="Modifier la tâche" onclick="editTask('${eq.id}',${r.idx})">✏️</button> <button class="ghost" title="Supprimer la tâche" style="border-color:#7f1d1d;color:#fca5a5" onclick="deleteTask('${eq.id}',${r.idx})">🗑️</button></td><td>${r.t.interval||'—'} ${r.t.unit||''}</td><td>${r.t.last||'—'}</td><td>${r.c.due||r.t.due||'—'}</td><td><b style="color:${cls==='late'?'#f87171':cls==='soon'?'#fbbf24':'#4ade80'}">${r.c.remain} ${r.c.unit}</b></td><td><div class="bar"><i style="width:${r.c.pct}%;background:${cls==='late'?'#ef4444':cls==='soon'?'#f59e0b':'#22c55e'}"></i></div><div class="small">${Math.round(r.c.pct)}% écoulé</div></td><td><span class="badge ${done?'done':cls}">${done?'FAIT ✓':label}</span></td><td class="noprint">${done?`<button class="ghost" onclick="undo('${r.key}')">Annuler</button>`:`<button onclick="doTask('${eq.id}',${r.idx})">✓ Faire</button>`}</td></tr>`}).join('')||'<tr><td colspan="9">Aucune tâche avec ces filtres.</td></tr>'}
  </tbody></table>
- <details><summary>🕘 Historique des maintenances faites — ${titleOf(eq)} (${myHist.length})</summary><table><tr><th>Date</th><th>Tâche</th><th>Heures compteur</th><th>Technicien</th></tr>${myHist.map(h=>`<tr><td>${h.date}</td><td>${h.task}</td><td>${h.hours}</td><td>${h.tech}</td></tr>`).join('')||'<tr><td colspan="4">Aucune maintenance validée pour cet équipement.</td></tr>'}</table></details>
+ <div class="panel" style="margin-top:14px"><div class="eqhead"><div><h2>🕘 Historique</h2><div class="muted">Ouvre la liste, clique sur un appareil : tu ne vois que son historique.</div></div></div>
+ <details class="hist-list" id="histList"><summary id="histListSummary">▶ Choisir un appareil — ${titleOf(DATA.find(x=>x.id===(histSelected||eq.id))||eq)}</summary><div class="hist-eqbtns">${DATA.map(e=>{const n=hist.filter(x=>x.eq===e.id).length;return `<button class="ghost ${e.id===(histSelected||eq.id)?'on':''}" data-eq="${e.id}" onclick="selectHistEq('${e.id}')">▶ ${titleOf(e)} (${n})</button>`}).join('')}</div></details>
+ <div id="histDisplay">${histTableHtml(histSelected||eq.id)}</div>
+ </div>
  </div>`;
 }
 function doTask(eqId,idx){const eq=DATA.find(e=>e.id===eqId);const t=eq.tasks[idx];openModal('✅ Faire la maintenance',[{label:'Nom du technicien',value:'Chef mécanicien'},{label:'Tâche',value:t.name}],vals=>{const tech=(vals[0]&&vals[0].trim())||'—';const key=eqId+'_'+idx;doneMap[key]=1;hist.push({eq:eqId,task:t.name,hours:curOf(eq),tech,date:new Date().toLocaleString('fr-FR')});if(t.type==='hours'){t.last=curOf(eq);t.due=Number(t.last)+Number(t.interval||0);}else{t.last=new Date().toISOString().slice(0,10);const d=new Date();if(String(t.interval).toLowerCase().includes('week'))d.setDate(d.getDate()+7);else if(t.interval==='daily')d.setDate(d.getDate()+1);else d.setDate(d.getDate()+30);t.due=d.toISOString().slice(0,10);}save();render();});}
@@ -244,11 +268,11 @@ async function syncPull(){
     var newRaw=JSON.stringify(v.payload);
     var curRaw=localStorage.getItem('pms_indian_v1');
     syncLastRemote=v.updated_at;syncSetLastRemote(v.updated_at);
-    if(newRaw===curRaw)return; // déjà à jour : ne pas recharger
+    if(newRaw===curRaw)return;
     localStorage.setItem('pms_indian_v1',newRaw);
     syncSetStatus('⬇ Modifications reçues de '+(v.device||'un autre appareil')+' — rechargement…');
     setTimeout(function(){location.reload();},600);
-  }catch(e){/* on réessaiera au prochain tour */}
+  }catch(e){}
   finally{syncPulling=false;}
 }
 function syncActivate(){
