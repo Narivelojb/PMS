@@ -208,10 +208,12 @@ window.addEventListener('resize',setStickyTop);setStickyTop();setTimeout(setStic
 document.getElementById('q').addEventListener('input',render);document.getElementById('fStatus').addEventListener('change',render);document.getElementById('fInt').addEventListener('change',render);render();
 
 /* ===== SYNCHRONISATION SUPABASE ENTRE APPAREILS ===== */
-let syncCfg=null, syncActive=false, syncTimer=null, syncPollTimer=null, syncLastRemote=0, syncPulling=false;
+let syncCfg=null, syncActive=false, syncTimer=null, syncPollTimer=null, syncPulling=false;
+function syncGetLastRemote(){try{return Number(localStorage.getItem('pms_sync_last_remote')||0)||0;}catch(e){return 0;}}
+function syncSetLastRemote(v){try{localStorage.setItem('pms_sync_last_remote',String(v));}catch(e){}}
+let syncLastRemote=syncGetLastRemote();
 function syncSetStatus(msg){var el=document.getElementById('syncStatus');if(el)el.textContent=msg;}
 function syncDeviceId(){var id=localStorage.getItem('pms_device_id');if(!id){id='appareil-'+Math.random().toString(36).slice(2,8);localStorage.setItem('pms_device_id',id);}return id;}
-function syncHeaders(){return {'apikey':syncCfg.key,'Authorization':'Bearer '+syncCfg.key,'Content-Type':'application/json','Prefer':'return=representation'};}
 function syncPushDebounced(){if(!syncActive||!syncCfg)return;clearTimeout(syncTimer);syncTimer=setTimeout(syncPushNow,1000);}
 async function syncPushNow(){
   if(!syncActive||!syncCfg){syncSetStatus('Active d’abord la synchro avec ton URL et ta clé Supabase.');return;}
@@ -220,9 +222,9 @@ async function syncPushNow(){
     if(!raw){syncSetStatus('Rien à envoyer pour le moment.');return;}
     var payload=JSON.parse(raw);
     var data={id:1,payload:payload,updated_at:Date.now(),device:syncDeviceId()};
-    syncLastRemote=data.updated_at;
+    syncLastRemote=data.updated_at;syncSetLastRemote(data.updated_at);
     var url=syncCfg.url.replace(/\/$/,'')+'/rest/v1/pms_state';
-    var res=await fetch(url,{method:'POST',headers:Object.assign(syncHeaders(),{'Prefer':'resolution=merge-duplicates,return=representation'}),body:JSON.stringify(data)});
+    var res=await fetch(url,{method:'POST',headers:{'apikey':syncCfg.key,'Authorization':'Bearer '+syncCfg.key,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=representation'},body:JSON.stringify(data)});
     if(!res.ok)throw new Error('Supabase a répondu '+res.status+' — vérifie que la table pms_state existe.');
     syncSetStatus('✅ Envoyé à '+new Date(data.updated_at).toLocaleTimeString('fr-FR')+' depuis '+data.device+'.');
   }catch(e){syncSetStatus('❌ Envoi échoué : '+e.message);}
@@ -239,8 +241,11 @@ async function syncPull(){
     var v=rows[0];
     if(v.device===syncDeviceId())return;
     if(!v.updated_at||v.updated_at<=syncLastRemote)return;
-    syncLastRemote=v.updated_at;
-    localStorage.setItem('pms_indian_v1',JSON.stringify(v.payload));
+    var newRaw=JSON.stringify(v.payload);
+    var curRaw=localStorage.getItem('pms_indian_v1');
+    syncLastRemote=v.updated_at;syncSetLastRemote(v.updated_at);
+    if(newRaw===curRaw)return; // déjà à jour : ne pas recharger
+    localStorage.setItem('pms_indian_v1',newRaw);
     syncSetStatus('⬇ Modifications reçues de '+(v.device||'un autre appareil')+' — rechargement…');
     setTimeout(function(){location.reload();},600);
   }catch(e){/* on réessaiera au prochain tour */}
@@ -259,7 +264,6 @@ function syncActivate(){
   syncPull();
   clearInterval(syncPollTimer);
   syncPollTimer=setInterval(syncPull,5000);
-  // Si le cloud est vide, envoyer nos données locales pour l'initialiser
   (async function(){
     try{
       var u=url.replace(/\/$/,'')+'/rest/v1/pms_state?id=eq.1&select=id';
