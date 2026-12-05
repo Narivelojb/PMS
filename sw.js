@@ -1,5 +1,5 @@
 /* PMS - T/S INDIAN OCEAN : hors ligne + mise à jour auto dès que la connexion revient */
-const CACHE = 'pms-v25';
+const CACHE = 'pms-v26';
 const FILES = ['index.html','manifest.json','icon-192.png','icon-512.png'];
 
 self.addEventListener('install', function(e){
@@ -14,27 +14,16 @@ self.addEventListener('activate', function(e){
 
 self.addEventListener('fetch', function(e){
   if(e.request.method !== 'GET') return;
-  var url = new URL(e.request.url);
-  // Toujours essayer le réseau d'abord pour la page : si une nouvelle version existe, on la prend
-  if(url.pathname.endsWith('index.html') || url.pathname.endsWith('/') || url.origin === location.origin && url.pathname.endsWith('.html')){
-    e.respondWith(
-      fetch(e.request).then(function(res){
-        var copy = res.clone();
-        caches.open(CACHE).then(function(c){ c.put(e.request, copy); });
-        return res;
-      }).catch(function(){ return caches.match(e.request).then(function(r){ return r || caches.match('index.html'); }); })
-    );
-    return;
-  }
-  // Pour les autres fichiers (icônes, manifest) : cache d'abord, réseau en fond pour mettre à jour
   e.respondWith(
-    caches.match(e.request).then(function(cached){
+    caches.match(e.request, {ignoreSearch:true}).then(function(hit){
       var net = fetch(e.request).then(function(res){
-        var copy = res.clone();
-        caches.open(CACHE).then(function(c){ c.put(e.request, copy); });
+        if(res && res.status === 200){
+          var copy = res.clone();
+          caches.open(CACHE).then(function(c){ c.put(e.request, copy); });
+        }
         return res;
-      }).catch(function(){ return cached; });
-      return cached || net;
+      }).catch(function(){ return hit; });
+      return hit || net;
     })
   );
 });
