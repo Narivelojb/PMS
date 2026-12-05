@@ -2,7 +2,7 @@
 <title>PMS — T/S INDIAN OCEAN | Planned Maintenance System</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial;background:#0f172a;color:#e2e8f0}
-header{position:sticky;top:0;z-index:5;background:#0b1226;border-bottom:1px solid #26314d;padding:14px 18px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+header{position:static;background:#0b1226;border-bottom:1px solid #26314d;padding:14px 18px}
 h1{font-size:20px;margin:0}h1 span{color:#38bdf8}.sub{font-size:12px;color:#94a3b8}
 .top{display:flex;gap:10px;flex-wrap:wrap;margin-left:auto}
 .card{background:#16213d;border:1px solid #26314d;border-radius:14px;padding:12px 14px;min-width:130px}.card.click{cursor:pointer}.card.click:hover{border-color:#38bdf8;transform:translateY(-2px)}.card.click.on{border-color:#38bdf8;box-shadow:0 0 0 2px #38bdf8 inset}.card .hint{font-size:10px;color:#38bdf8;display:block;margin-top:4px}.card b{font-size:22px;display:block}.card i{font-style:normal;font-size:11px;color:#94a3b8}
@@ -12,16 +12,18 @@ button{cursor:pointer;background:#0284c7;border-color:#0284c7;font-weight:700}bu
 .tabs{display:flex;gap:8px;flex-wrap:wrap}.tab{padding:9px 13px;border-radius:999px;background:#1e293b;border:1px solid #334155;cursor:pointer;font-size:13px}.tab.on{background:#0284c7;border-color:#0284c7}
 .panel{background:#111c33;border:1px solid #26314d;border-radius:16px;padding:16px;margin-top:14px}
 .eqhead{display:flex;gap:12px;flex-wrap:wrap;align-items:end;justify-content:space-between}.eqhead h2{margin:0;font-size:19px}.muted{color:#94a3b8;font-size:13px}
-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}th{text-align:left;padding:9px;border-bottom:2px solid #334155;color:#94a3b8}thead th{position:sticky;top:var(--header-h,110px);background:#0b1226;z-index:3;box-shadow:0 2px 0 #334155}td{padding:8px 9px;border-bottom:1px solid #1f2a44;vertical-align:top}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}th{text-align:left;padding:9px;border-bottom:2px solid #334155;color:#94a3b8}thead th{position:sticky;top:0;background:#0b1226;z-index:3;box-shadow:0 2px 0 #334155}td{padding:8px 9px;border-bottom:1px solid #1f2a44;vertical-align:top}
 .badge{padding:4px 8px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap}.ok{background:#14532d}.soon{background:#92400e}.late{background:#7f1d1d}.done{background:#1e40af}
 .bar{height:8px;background:#1e293b;border-radius:99px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:#38bdf8}
 .small{font-size:12px;color:#94a3b8}.rowdone{opacity:.55}.rowdone td:first-child{text-decoration:line-through}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .kpi{background:#16213d;border:1px solid #26314d;border-radius:14px;padding:14px}.kpi b{font-size:26px}
-header{position:static}
-thead th{position:sticky;top:0;background:#0b1226;z-index:3;box-shadow:0 2px 0 #334155}
-#content .panel table thead th{position:sticky;top:0}
-#alertList .panel table thead th{position:sticky;top:0}
+.sticky-eq{position:sticky;top:0;z-index:4;background:#111c33;margin:-16px -16px 0;padding:14px 16px 12px;border-bottom:1px solid #26314d}
+#content .panel table thead th{top:0}
+#alertList .panel table thead th{top:0}
+body.scrolled .sticky-eq{display:none}
+body.scrolled #content .panel table thead th{top:0}
+body.scrolled #alertList .panel table thead th{top:0}
 .hrow{display:flex;gap:14px;align-items:center;flex-wrap:wrap;width:100%}
 header .top{flex:none;margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 header .card{flex:none;width:150px;min-width:0}
@@ -29,13 +31,19 @@ header .card{flex:none;width:150px;min-width:0}
 #content td.noprint button{padding:8px 10px}
 #alertList td.noprint{display:flex;gap:6px;flex-wrap:nowrap;align-items:center}
 .gearwrap{position:relative;display:inline-block}
-.gearbtn{font-size:22px;line-height:1;padding:5px 9px;border-radius:10px;background:#1b2a4a;border:1px solid #334155;color:#fff;cursor:pointer}
+.gearbtn{font-size:26px;line-height:1;padding:6px 10px;border-radius:12px;background:#1b2a4a;border:1px solid #334155;color:#fff;cursor:pointer}
 .gearbtn:hover{background:#24365f}
 .gearmenu{display:none;position:absolute;left:0;top:calc(100% + 8px);z-index:60;min-width:230px;background:#111c33;border:1px solid #334155;border-radius:14px;padding:8px;box-shadow:0 12px 30px rgba(0,0,0,.45)}
 .gearmenu.open{display:block}
 .gearmenu button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:12px 14px;border-radius:10px;font-size:15px;font-weight:700}
 .gearmenu button.primary{background:#0369a1;border-color:#0369a1}
 .gearmenu button.danger{border-color:#7f1d1d;color:#fca5a5}
+.hrow{display:flex;gap:14px;align-items:center;flex-wrap:wrap;width:100%}
+header .top{flex:none;margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+header .card{flex:none;width:150px;min-width:0}
+#content td.noprint{display:flex;gap:6px;flex-wrap:nowrap;align-items:center}
+#content td.noprint button{padding:8px 10px}
+#alertList td.noprint{display:flex;gap:6px;flex-wrap:nowrap;align-items:center}
 .pms-datetime{display:flex;gap:10px;align-items:center;font-size:15px;font-weight:800;color:#cbd5e1;margin-top:6px;letter-spacing:.2px}
 .syncpanel{display:none;margin:12px 0 0;padding:14px;background:#111c33;border:1px solid #334155;border-radius:14px}
 .syncpanel.open{display:block}
@@ -47,26 +55,28 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700}
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:99;display:none;align-items:center;justify-content:center;padding:16px}.overlay.show{display:flex}.modal{background:#16213d;border:1px solid #38bdf8;border-radius:16px;padding:20px;width:100%;max-width:420px}.modal h3{margin:0 0 12px}.modal label{font-size:12px;color:#94a3b8;display:block;margin:10px 0 4px}.modal input{width:100%;font-size:16px}.modal .row{display:flex;gap:10px;margin-top:16px}.modal .row button{flex:1}
 @media(max-width:700px){table{font-size:12px}.hideM{display:none}}
 @media print{header,.toolbar,.tabs,.noprint{display:none}body{background:#fff;color:#000}.panel{background:#fff;border-color:#ccc}td,th{color:#000}}
-</style><link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" href="icon-192.png">
-<link rel="shortcut icon" type="image/png" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-512.png">
-<meta name="msapplication-TileImage" content="icon-512.png">
+</style>
+<link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0b1220">
 <script>
 if('serviceWorker' in navigator){
   window.addEventListener('load',function(){
     navigator.serviceWorker.register('sw.js').then(function(reg){
+      // Vérifier les mises à jour à chaque ouverture et toutes les heures
       reg.update();
       setInterval(function(){reg.update();}, 60*60*1000);
       reg.addEventListener('updatefound',function(){
         var nw=reg.installing;
         if(nw) nw.addEventListener('statechange',function(){
-          if(nw.state==='activated' && navigator.serviceWorker.controller){ window.location.reload(); }
+          if(nw.state==='activated' && navigator.serviceWorker.controller){
+            // Nouvelle version installée -> recharger pour l'appliquer
+            window.location.reload();
+          }
         });
       });
     }).catch(function(e){console.log('SW non installé :',e);});
   });
+  // Quand on retrouve la connexion, vérifier tout de suite s'il y a une mise à jour
   window.addEventListener('online',function(){
     navigator.serviceWorker.getRegistration().then(function(reg){ if(reg) reg.update(); });
   });
@@ -75,9 +85,10 @@ if('serviceWorker' in navigator){
 </head><body>
 <header>
 <div class="hrow"><h1 style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span id="pmsTitle">PMS</span> <span id="pmsVessel">T/S INDIAN OCEAN</span><button class="ghost" onclick="renamePMS()">✏️ Renommer le PMS</button></h1><div class="pms-datetime" style="margin-left:auto;margin-top:0"><span id="pmsDateTime">—</span></div></div>
-<div class="hrow" style="margin-top:10px"><div style="display:flex;gap:8px"><span class="gearwrap"><button class="gearbtn" id="gearBtn" title="Paramètres" aria-label="Paramètres" onclick="toggleGear(event)">⚙️</button><div class="gearmenu" id="gearMenu"><button class="primary" onclick="closeGear();exportCSV()">⬇ Export CSV</button><button class="ghost" onclick="closeGear();window.print()">🖨 Imprimer / PDF</button><button class="ghost" onclick="closeGear();toggleSyncPanel()">🔄 Synchronisation</button><button class="ghost danger" onclick="closeGear();resetAll()">↩ Réinitialiser</button></div></span><button class="ghost" title="Modifier / Renommer cet appareil" onclick="renameEq(DATA[currentTab].id)" style="padding:8px 12px">✏️</button><button class="ghost" title="Ajouter une tâche à cet appareil" onclick="addTask(DATA[currentTab].id)" style="padding:8px 12px">➕</button><button class="ghost" title="Supprimer cet appareil" style="border-color:#7f1d1d;color:#fca5a5;padding:8px 12px" onclick="deleteEquipment(DATA[currentTab].id)">🗑️</button><button onclick="addEquipment()" title="Ajouter un appareil" aria-label="Ajouter un appareil" style="font-size:22px;line-height:1;padding:8px 16px;border-radius:12px">+</button></div><div class="top"><div class="card click" id="card-all" onclick="showAlertList('all')"><b id="cTotal">—</b><i>TÂCHES TOTALES</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="card-late" onclick="showAlertList('late')"><b id="cLate" style="color:#f87171">—</b><i>EN RETARD</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="card-soon" onclick="showAlertList('soon')"><b id="cSoon" style="color:#fbbf24">—</b><i>À SURVEILLER</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="card-done" onclick="showAlertList('done')"><b id="cDone" style="color:#4ade80">—</b><i>FAITES (SESSION)</i><span class="hint">👆 Cliquer = voir la liste</span></div></div></div>
+<div class="hrow" style="margin-top:10px"><div style="display:flex;gap:8px"><span class="gearwrap"><button class="gearbtn" id="gearBtn" title="Paramètres" aria-label="Paramètres" onclick="toggleGear(event)">⚙️</button><div class="gearmenu" id="gearMenu"><button class="primary" onclick="closeGear();exportCSV()">⬇ Export CSV</button><button class="ghost" onclick="closeGear();window.print()">🖨 Imprimer / PDF</button><button class="ghost" onclick="closeGear();toggleSyncPanel()">🔄 Synchronisation</button><button class="ghost" onclick="closeGear();toggleLockPanel()">🔒 Code de protection</button><button class="ghost danger" onclick="closeGear();resetAll()">↩ Réinitialiser</button></div></span><button class="ghost" title="Modifier / Renommer cet appareil" onclick="renameEq(DATA[currentTab].id)" style="padding:8px 12px">✏️</button><button class="ghost" title="Ajouter une tâche à cet appareil" onclick="addTask(DATA[currentTab].id)" style="padding:8px 12px">➕</button><button class="ghost" title="Supprimer cet appareil" style="border-color:#7f1d1d;color:#fca5a5;padding:8px 12px" onclick="deleteEquipment(DATA[currentTab].id)">🗑️</button><button onclick="addEquipment()" title="Ajouter un appareil" aria-label="Ajouter un appareil" style="font-size:22px;line-height:1;padding:8px 16px;border-radius:12px">+</button></div><div class="top"><div class="card click" id="card-all" onclick="showAlertList('all')"><b id="cTotal">—</b><i>TÂCHES TOTALES</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="card-late" onclick="showAlertList('late')"><b id="cLate" style="color:#f87171">—</b><i>EN RETARD</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="card-soon" onclick="showAlertList('soon')"><b id="cSoon" style="color:#fbbf24">—</b><i>À SURVEILLER</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="card-done" onclick="showAlertList('done')"><b id="cDone" style="color:#4ade80">—</b><i>FAITES (SESSION)</i><span class="hint">👆 Cliquer = voir la liste</span></div></div></div>
 <div class="hrow" style="margin-top:10px"><select id="eqSelect" class="bigselect" onchange="currentTab=Number(this.value);render()"></select><div class="top"><div class="card click" id="eqCard-late" onclick="showEqList('late')"><b id="eqKpiLate" style="color:#f87171">—</b><i>EN RETARD</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="eqCard-soon" onclick="showEqList('soon')"><b id="eqKpiSoon" style="color:#fbbf24">—</b><i>À SURVEILLER</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="eqCard-ok" onclick="showEqList('ok')"><b id="eqKpiOk" style="color:#4ade80">—</b><i>OK</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card" title="Compteur actuel — cliquer pour modifier"><input id="eqKpiHoursInput" type="number" onchange="currents[DATA[currentTab].id]=Number(this.value);save();render()" style="width:100%;font-size:22px;font-weight:800;background:transparent;border:none;color:#fff;padding:0;text-align:left;outline:none" placeholder="—"></div></div></div>
-<div class="syncpanel noprint" id="syncPanel"><h3 style="margin:0 0 8px">🔄 Synchronisation Supabase entre appareils</h3><div class="muted" style="margin-bottom:10px">Mets la même <b>URL</b> et la même <b>clé anon</b> sur les 2 appareils. Ensuite, chaque modification s'envoie toute seule, et chaque appareil reçoit les modifications de l'autre dès qu'il est en ligne.</div><label class="small">URL du projet Supabase (ex : https://xyzcompany.supabase.co)</label><input id="syncUrl" placeholder="https://...supabase.co" style="margin-bottom:10px"><label class="small">Clé anon (publique) — dans Supabase : Settings → API → anon public</label><input id="syncKey" placeholder="eyJhbGciOi..." style="margin-bottom:10px"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><input id="syncDevice" placeholder="Nom de cet appareil, ex : Tablette" style="flex:1;min-width:160px"><button onclick="syncActivate()">✅ Activer la synchro</button><button class="ghost" onclick="syncPushNow()">⬆ Envoyer maintenant</button><button class="ghost" style="border-color:#7f1d1d;color:#fca5a5" onclick="syncDeactivate()">⛔ Désactiver</button></div><div class="small" id="syncStatus" style="margin-top:10px">Synchro désactivée.</div></div></header>
+<div class="syncpanel noprint" id="syncPanel"><h3 style="margin:0 0 8px">🔄 Synchronisation Supabase entre appareils</h3><div class="muted" style="margin-bottom:10px">Mets la même <b>URL</b> et la même <b>clé anon</b> sur les 2 appareils. Ensuite, chaque modification s'envoie toute seule, et chaque appareil reçoit les modifications de l'autre dès qu'il est en ligne.</div><label class="small">URL du projet Supabase (ex : https://xyzcompany.supabase.co)</label><input id="syncUrl" placeholder="https://...supabase.co" style="margin-bottom:10px"><label class="small">Clé anon (publique) — dans Supabase : Settings → API → anon public</label><input id="syncKey" placeholder="eyJhbGciOi..." style="margin-bottom:10px"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><input id="syncDevice" placeholder="Nom de cet appareil, ex : Tablette" style="flex:1;min-width:160px"><button onclick="syncActivate()">✅ Activer la synchro</button><button class="ghost" onclick="syncPushNow()">⬆ Envoyer maintenant</button><button class="ghost" style="border-color:#7f1d1d;color:#fca5a5" onclick="syncDeactivate()">⛔ Désactiver</button></div><div class="small" id="syncStatus" style="margin-top:10px">Synchro désactivée.</div></div>
+<div class="syncpanel noprint" id="lockPanel"><h3 style="margin:0 0 8px">🔒 Code de protection</h3><div class="muted" style="margin-bottom:10px">Quand un code est défini, il est demandé avant <b>d'ajouter, modifier ou supprimer un appareil ou une tâche</b>. Valider une tâche faite, changer le compteur et consulter l'historique restent libres, sans code.</div><div class="small" id="lockStatus" style="margin-bottom:10px">—</div><label class="small">Code actuel (obligatoire seulement si un code existe déjà)</label><input id="lockCurrent" type="password" inputmode="numeric" autocomplete="off" placeholder="Code actuel" style="margin-bottom:10px"><label class="small">Nouveau code</label><input id="lockNew" type="password" inputmode="numeric" autocomplete="off" placeholder="Nouveau code, ex : 1234" style="margin-bottom:10px"><div style="display:flex;gap:8px;flex-wrap:wrap"><button onclick="saveLockCode()">✅ Enregistrer le code</button><button class="ghost" style="border-color:#7f1d1d;color:#fca5a5" onclick="removeLockCode()">🔓 Supprimer le code</button><button class="ghost" onclick="toggleLockPanel()">✕ Fermer</button></div></div></header>
 <div class="wrap">
 <div class="toolbar noprint"><input id="q" placeholder="🔍 Rechercher une tâche, ex: fuel filter, turbo, oil…" style="flex:1;min-width:220px">
 <select id="fStatus"><option value="">Tous statuts</option><option value="late">En retard</option><option value="soon">À surveiller</option><option value="ok">OK</option><option value="done">Faites</option></select>
@@ -101,6 +112,7 @@ let customEqs=state.customEqs||[];
 let deletedIds=state.deletedIds||[];
 let addedTasks=state.addedTasks||{};
 let taskLists=state.taskLists||{};
+let lockCode=state.code||'';
 if(deletedIds.length) DATA=DATA.filter(e=>!deletedIds.includes(e.id));
 customEqs.forEach(e=>{if(!DATA.find(x=>x.id===e.id)) DATA.push(e);});
 Object.keys(addedTasks).forEach(eqId=>{const eq=DATA.find(x=>x.id===eqId);if(eq){addedTasks[eqId].forEach(t=>{if(!eq.tasks.find(x=>x._custom===t._custom)) eq.tasks.push(t);});}});
@@ -124,7 +136,7 @@ function editTask(eqId,idx){const eq=DATA.find(e=>e.id===eqId);const t=eq.tasks[
 function deleteTask(eqId,idx){const eq=DATA.find(e=>e.id===eqId);const t=eq.tasks[idx];if(!t)return;openModal('🗑️ Supprimer cette tâche ?',[{label:'Pour confirmer, tape SUPPRIMER',value:''},{label:'Tâche à supprimer',value:t.name}],vals=>{if((vals[0]||'').trim()!=='SUPPRIMER')return;eq.tasks.splice(idx,1);persistTasks(eqId);save();render();});}
 function setStickyTop(){var hd=document.querySelector('header');if(hd)document.documentElement.style.setProperty('--header-h',hd.offsetHeight+'px');}
 function syncQueuePush(){if(typeof syncPushDebounced==='function')syncPushDebounced();}
-function save(){localStorage.setItem('pms_indian_v1',JSON.stringify({done:doneMap,hist:hist,currents:currents,names:names,pms:pmsMeta,customEqs:customEqs,deletedIds:deletedIds,addedTasks:addedTasks,taskLists:taskLists}));syncQueuePush();}
+function save(){localStorage.setItem('pms_indian_v1',JSON.stringify({done:doneMap,hist:hist,currents:currents,names:names,pms:pmsMeta,customEqs:customEqs,deletedIds:deletedIds,addedTasks:addedTasks,taskLists:taskLists,code:lockCode}));syncQueuePush();}
 function curOf(eq){return currents[eq.id]!==undefined?currents[eq.id]:(eq.current||0)}
 function calc(eq,t){
  if(t.type==='weekly'||t.type==='date'){
@@ -154,14 +166,18 @@ function selectHistEq(eqId){
  const disp=document.getElementById('histDisplay');if(disp)disp.innerHTML=histTableHtml(eqId);
  const sel=document.getElementById('histSelect');if(sel)sel.value=eqId;
 }
+function toggleSyncPanel(){const p=document.getElementById('syncPanel');if(p){p.classList.toggle('open');if(p.classList.contains('open'))p.scrollIntoView({behavior:'smooth',block:'start'});}}
+function toggleLockPanel(){const p=document.getElementById('lockPanel');if(p){p.classList.toggle('open');if(p.classList.contains('open')){lockStatus();p.scrollIntoView({behavior:'smooth',block:'start'});}}}
+function lockStatus(){var el=document.getElementById('lockStatus');if(el)el.textContent=lockCode?'🔒 Protection activée : un code est demandé pour ajouter, modifier ou supprimer un appareil ou une tâche.':'🔓 Aucun code pour le moment : tout le monde peut ajouter, modifier ou supprimer.';}
+function saveLockCode(){var cur=(document.getElementById('lockCurrent').value||'');var nw=(document.getElementById('lockNew').value||'').trim();if(lockCode&&cur!==lockCode){alert('❌ Code actuel incorrect.');return;}if(!nw){alert('Mets un nouveau code.');return;}lockCode=nw;save();document.getElementById('lockCurrent').value='';document.getElementById('lockNew').value='';lockStatus();alert('✅ Code enregistré. Il sera demandé pour ajouter, modifier ou supprimer un appareil ou une tâche.');}
+function removeLockCode(){if(!lockCode){alert('Aucun code à supprimer.');return;}var cur=(document.getElementById('lockCurrent').value||'');if(cur!==lockCode){alert('❌ Code actuel incorrect.');return;}lockCode='';save();document.getElementById('lockCurrent').value='';document.getElementById('lockNew').value='';lockStatus();alert('🔓 Code supprimé.');}
+function updatePmsDateTime(){var el=document.getElementById('pmsDateTime');if(!el)return;var d=new Date();var date=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});var time=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});el.textContent=date.charAt(0).toUpperCase()+date.slice(1)+' — '+time;}
+updatePmsDateTime();setInterval(updatePmsDateTime,1000);
 function showAlertList(type){eqView=null;alertView=(alertView===type?null:type);render();setTimeout(()=>{const el=document.getElementById('alertList');if(el&&alertView)el.scrollIntoView({behavior:'smooth',block:'start'});},60);}
 function showEqList(status){alertView=null;eqView=(eqView===status?null:status);render();setTimeout(()=>{const el=document.getElementById('alertList');if(el&&eqView)el.scrollIntoView({behavior:'smooth',block:'start'});},60);}
 function toggleGear(e){e.stopPropagation();document.getElementById('gearMenu').classList.toggle('open');}
 function closeGear(){const m=document.getElementById('gearMenu');if(m)m.classList.remove('open');}
-function toggleSyncPanel(){const p=document.getElementById('syncPanel');if(p){p.classList.toggle('open');if(p.classList.contains('open'))p.scrollIntoView({behavior:'smooth',block:'start'});}}
 document.addEventListener('click',function(e){const w=document.querySelector('.gearwrap');if(w&&!w.contains(e.target))closeGear();});
-function updatePmsDateTime(){var el=document.getElementById('pmsDateTime');if(!el)return;var d=new Date();var date=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});var time=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});el.textContent=date.charAt(0).toUpperCase()+date.slice(1)+' — '+time;}
-updatePmsDateTime();setInterval(updatePmsDateTime,1000);
 function goToTask(eqId,idx){alertView=null;eqView=null;currentTab=DATA.findIndex(e=>e.id===eqId);render();setTimeout(()=>{document.getElementById('content').scrollIntoView({behavior:'smooth',block:'start'});},60);}
 function renderAlertList(){
  const box=document.getElementById('alertList');if(!box)return;
@@ -220,7 +236,8 @@ function doTask(eqId,idx){const eq=DATA.find(e=>e.id===eqId);const t=eq.tasks[id
 function undo(k){delete doneMap[k];save();render();}
 function resetAll(){if(confirm('Réinitialiser les validations et compteurs ?')){localStorage.removeItem('pms_indian_v1');location.reload();}}
 function exportCSV(){const eq=DATA[currentTab];let csv='Equipement;Tache;Page;Intervalle;Last Done;Due;Restant;Statut\n';eq.tasks.forEach(t=>{const c=calc(eq,t);csv+=`"${titleOf(eq)}";"${t.name}";${t.page||''};${t.interval||''};${t.last||''};${c.due||t.due||''};${c.remain} ${c.unit};${c.status}\n`});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='PMS_'+eq.id+'.csv';a.click();}
-window.addEventListener('resize',setStickyTop);setStickyTop();setTimeout(setStickyTop,200);applyPMSName();document.getElementById('q').addEventListener('input',render);document.getElementById('fStatus').addEventListener('change',render);document.getElementById('fInt').addEventListener('change',render);render();
+window.addEventListener('resize',setStickyTop);setStickyTop();setTimeout(setStickyTop,200);applyPMSName();window.addEventListener('scroll',()=>{document.body.classList.toggle('scrolled',window.scrollY>120);},{passive:true});
+document.getElementById('q').addEventListener('input',render);document.getElementById('fStatus').addEventListener('change',render);document.getElementById('fInt').addEventListener('change',render);render();
 
 /* ===== SYNCHRONISATION SUPABASE ENTRE APPAREILS ===== */
 let syncCfg=null, syncActive=false, syncTimer=null, syncPollTimer=null, syncPulling=false;
@@ -307,4 +324,22 @@ function syncDeactivate(){
 })();
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&syncActive)syncPull();});
 window.addEventListener('online',function(){if(syncActive){syncPull();syncPushNow();}});
+
+/* ===== CODE DE PROTECTION : AJOUT / MODIFICATION / SUPPRESSION ===== */
+function needCode(label){
+  if(!lockCode) return true;
+  var v=prompt('🔒 Entre le code pour '+label+' :');
+  if(v===null) return false;
+  if(v!==lockCode){ alert('❌ Code incorrect.'); return false; }
+  return true;
+}
+(function(){
+  var _addEquipment=addEquipment; addEquipment=function(){ if(!needCode('ajouter un appareil'))return; return _addEquipment.apply(this,arguments); };
+  var _deleteEquipment=deleteEquipment; deleteEquipment=function(){ if(!needCode('supprimer cet appareil'))return; return _deleteEquipment.apply(this,arguments); };
+  var _renameEq=renameEq; renameEq=function(){ if(!needCode('modifier cet appareil'))return; return _renameEq.apply(this,arguments); };
+  var _addTask=addTask; addTask=function(){ if(!needCode('ajouter une tâche'))return; return _addTask.apply(this,arguments); };
+  var _editTask=editTask; editTask=function(){ if(!needCode('modifier cette tâche'))return; return _editTask.apply(this,arguments); };
+  var _deleteTask=deleteTask; deleteTask=function(){ if(!needCode('supprimer cette tâche'))return; return _deleteTask.apply(this,arguments); };
+})();
+lockStatus();
 </script></body></html>
