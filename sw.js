@@ -1,5 +1,5 @@
 /* PMS - T/S INDIAN OCEAN : hors ligne + mise à jour auto dès que la connexion revient */
-const CACHE = 'pms-v20';
+const CACHE = 'pms-v21';
 const FILES = ['index.html','manifest.json','icon-192.png','icon-512.png'];
 
 self.addEventListener('install', function(e){
