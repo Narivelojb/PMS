@@ -1,14 +1,23 @@
-// PMS T/S INDIAN OCEAN - hors-ligne, sans modifier index.html
-// Ne met JAMAIS en cache les appels Supabase (rest/v1, auth/v1) : sinon la synchro serait fausse.
-const CACHE='pms-indian-v1';
-const FILES=['./','./index.html','./manifest.json','./icon-512.png','./icon-192.png','./icon.png'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES).catch(()=>{})).then(()=>self.skipWaiting()));});
+// SONDE GASOIL - hors-ligne V2 robuste, sans modifier index.html
+// Chaque fichier est mis en cache un par un : si un fichier manque, les autres restent quand meme.
+const CACHE='sonde-gasoil-v2';
+const FILES=['./','./index.html','./manifest.json','./manifest.webmanifest','./icon.png'];
+self.addEventListener('install',e=>{
+  e.waitUntil((async()=>{
+    const c=await caches.open(CACHE);
+    for(const f of FILES){ try{ await c.add(f); }catch(err){} }
+    await self.skipWaiting();
+  })());
+});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{
-  const u=e.request.url;
   if(e.request.method!=='GET') return;
-  // API Supabase : toujours réseau, jamais cache
-  if(u.includes('/rest/v1/')||u.includes('/auth/v1/')||u.includes('supabase')){e.respondWith(fetch(e.request));return;}
-  // App : réseau d'abord, cache si hors-ligne
-  e.respondWith(fetch(e.request).then(res=>{let c=res.clone();caches.open(CACHE).then(ca=>ca.put(e.request,c));return res;}).catch(()=>caches.match(e.request).then(r=>r||caches.match('./index.html'))));
+  const u=e.request.url;
+  if(u.includes('firestore')||u.includes('firebase')||u.includes('gstatic')||u.includes('googleapis')){e.respondWith(fetch(e.request).catch(()=>new Response('',{status:503})));return;}
+  // Navigation (ouvrir l'appli) : cache d'abord, sinon reseau
+  if(e.request.mode==='navigate'){
+    e.respondWith(caches.match('./index.html').then(r=>r||fetch(e.request).then(res=>{let c=res.clone();caches.open(CACHE).then(ca=>ca.put('./index.html',c));return res;}).catch(()=>caches.match('./index.html'))));
+    return;
+  }
+  e.respondWith(fetch(e.request).then(res=>{let c=res.clone();caches.open(CACHE).then(ca=>ca.put(e.request,c));return res;}).catch(()=>caches.match(e.request)));
 });
