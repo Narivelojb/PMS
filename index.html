@@ -234,12 +234,12 @@ window.addEventListener('resize',setStickyTop);setStickyTop();setTimeout(setStic
 
 /* ===== SYNCHRONISATION FIREBASE — MÊME PROJET QUE STOCK (stock-8e896), collection séparée "pms" ===== */
 const FIREBASE_CONFIG = {
-  apiKey: "COLLE_TA_CONFIG_STOCK_ICI",
+  apiKey: "AIzaSyCm_t1NoJ5B_HMZE611XD_tVasqHSBPMXA",
   authDomain: "stock-8e896.firebaseapp.com",
   projectId: "stock-8e896",
   storageBucket: "stock-8e896.firebasestorage.app",
-  messagingSenderId: "COLLE_TA_CONFIG_STOCK_ICI",
-  appId: "COLLE_TA_CONFIG_STOCK_ICI"
+  messagingSenderId: "564178126888",
+  appId: "1:564178126888:web:da11aae770b83095074d1d"
 };
 let syncCfg=null, syncActive=false, syncTimer=null, syncPulling=false, fbUnsub=null, fbUser=null;
 function syncGetLastRemote(){try{return Number(localStorage.getItem('pms_sync_last_remote')||0)||0;}catch(e){return 0;}}
