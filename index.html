@@ -72,12 +72,15 @@ if('serviceWorker' in navigator){
   });
 }
 </script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head><body>
 <header>
 <div class="hrow"><h1 style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span id="pmsTitle">PMS</span> <span id="pmsVessel">T/S INDIAN OCEAN</span><button class="ghost" onclick="renamePMS()">✏️ Renommer le PMS</button></h1><div class="pms-datetime" style="margin-left:auto;margin-top:0"><span id="pmsDateTime">—</span></div></div>
 <div class="hrow" style="margin-top:10px"><div style="display:flex;gap:8px"><span class="gearwrap"><button class="gearbtn" id="gearBtn" title="Paramètres" aria-label="Paramètres" onclick="toggleGear(event)">⚙️</button><div class="gearmenu" id="gearMenu"><button class="primary" onclick="closeGear();exportCSV()">⬇ Export CSV</button><button class="ghost" onclick="closeGear();window.print()">🖨 Imprimer / PDF</button><button class="ghost" onclick="closeGear();toggleSyncPanel()">🔄 Synchronisation</button><button class="ghost" onclick="closeGear();toggleLockPanel()">🔒 Code de protection</button><button class="ghost danger" onclick="closeGear();resetAll()">↩ Réinitialiser</button></div></span><button class="ghost" title="Modifier / Renommer cet appareil" onclick="renameEq(DATA[currentTab].id)" style="padding:8px 12px">✏️</button><button class="ghost" title="Ajouter une tâche à cet appareil" onclick="addTask(DATA[currentTab].id)" style="padding:8px 12px">➕</button><button class="ghost" title="Supprimer cet appareil" style="border-color:#7f1d1d;color:#fca5a5;padding:8px 12px" onclick="deleteEquipment(DATA[currentTab].id)">🗑️</button><button onclick="addEquipment()" title="Ajouter un appareil" aria-label="Ajouter un appareil" style="font-size:22px;line-height:1;padding:8px 16px;border-radius:12px">+</button></div><div class="top"><div class="card click" id="card-all" onclick="showAlertList('all')"><b id="cTotal">—</b><i>TÂCHES TOTALES</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="card-late" onclick="showAlertList('late')"><b id="cLate" style="color:#f87171">—</b><i>EN RETARD</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="card-soon" onclick="showAlertList('soon')"><b id="cSoon" style="color:#fbbf24">—</b><i>À SURVEILLER</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="card-done" onclick="showAlertList('done')"><b id="cDone" style="color:#4ade80">—</b><i>FAITES (SESSION)</i><span class="hint">👆 Cliquer = voir la liste</span></div></div></div>
 <div class="hrow" style="margin-top:10px"><select id="eqSelect" class="bigselect" onchange="currentTab=Number(this.value);render()"></select><div class="top"><div class="card click" id="eqCard-late" onclick="showEqList('late')"><b id="eqKpiLate" style="color:#f87171">—</b><i>EN RETARD</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="eqCard-soon" onclick="showEqList('soon')"><b id="eqKpiSoon" style="color:#fbbf24">—</b><i>À SURVEILLER</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="eqCard-ok" onclick="showEqList('ok')"><b id="eqKpiOk" style="color:#4ade80">—</b><i>OK</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card" title="Compteur actuel — cliquer pour modifier"><input id="eqKpiHoursInput" type="number" onchange="currents[DATA[currentTab].id]=Number(this.value);save();render()" style="width:100%;font-size:22px;font-weight:800;background:transparent;border:none;color:#fff;padding:0;text-align:left;outline:none" placeholder="—"></div></div></div>
-<div class="syncpanel noprint" id="syncPanel"><h3 style="margin:0 0 8px">🔄 Synchronisation Supabase entre appareils</h3><div class="muted" style="margin-bottom:10px">Mets la même <b>URL</b> et la même <b>clé anon</b> sur les 2 appareils. Ensuite, chaque modification s'envoie toute seule, et chaque appareil reçoit les modifications de l'autre dès qu'il est en ligne.</div><label class="small">URL du projet Supabase (ex : https://xyzcompany.supabase.co)</label><input id="syncUrl" placeholder="https://...supabase.co" style="margin-bottom:10px"><label class="small">Clé anon (publique) — dans Supabase : Settings → API → anon public</label><input id="syncKey" placeholder="eyJhbGciOi..." style="margin-bottom:10px"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><input id="syncDevice" placeholder="Nom de cet appareil, ex : Tablette" style="flex:1;min-width:160px"><button onclick="syncActivate()">✅ Activer la synchro</button><button class="ghost" onclick="syncPushNow()">⬆ Envoyer maintenant</button><button class="ghost" style="border-color:#7f1d1d;color:#fca5a5" onclick="syncDeactivate()">⛔ Désactiver</button></div><div class="small" id="syncStatus" style="margin-top:10px">Synchro désactivée.</div></div>
+<div class="syncpanel noprint" id="syncPanel"><h3 style="margin:0 0 8px">🔄 Synchronisation Firebase — même projet que Stock</h3><div class="muted" style="margin-bottom:10px">Projet <b>stock-8e896</b>, collection séparée <b>pms</b> : Stock et PMS ne se mélangent pas. Utilise le <b>même compte e-mail / mot de passe cloud</b> que pour Stock sur les 2 appareils. Chaque modification s'envoie toute seule, chaque appareil reçoit les modifications de l'autre dès qu'il est en ligne. Hors ligne : tout reste enregistré localement.</div><label class="small">E-mail du compte cloud</label><input id="syncEmail" type="email" placeholder="vous@exemple.com" style="margin-bottom:10px"><label class="small">Mot de passe du compte cloud</label><input id="syncPassword" type="password" placeholder="Mot de passe Firebase" style="margin-bottom:10px"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><input id="syncDevice" placeholder="Nom de cet appareil, ex : Tablette" style="flex:1;min-width:160px"><button onclick="syncSignUp()">✅ Créer le compte</button><button onclick="syncLogin()">🔑 Se connecter</button><button class="ghost" onclick="syncPushNow()">⬆ Envoyer maintenant</button><button class="ghost" style="border-color:#7f1d1d;color:#fca5a5" onclick="syncDeactivate()">⛔ Déconnecter</button></div><div class="small" id="syncStatus" style="margin-top:10px">Synchro désactivée.</div></div>
 <div class="syncpanel noprint" id="lockPanel"><h3 style="margin:0 0 8px">🔒 Code de protection</h3><div class="muted" style="margin-bottom:10px">Quand un code est défini, il est demandé avant <b>d'ajouter, modifier ou supprimer un appareil ou une tâche</b>. Valider une tâche faite, changer le compteur et consulter l'historique restent libres, sans code.</div><div class="small" id="lockStatus" style="margin-bottom:10px">—</div><label class="small">Code actuel (obligatoire seulement si un code existe déjà)</label><input id="lockCurrent" type="password" inputmode="numeric" autocomplete="off" placeholder="Code actuel" style="margin-bottom:10px"><label class="small">Nouveau code</label><input id="lockNew" type="password" inputmode="numeric" autocomplete="off" placeholder="Nouveau code, ex : 1234" style="margin-bottom:10px"><div style="display:flex;gap:8px;flex-wrap:wrap"><button onclick="saveLockCode()">✅ Enregistrer le code</button><button class="ghost" style="border-color:#7f1d1d;color:#fca5a5" onclick="removeLockCode()">🔓 Supprimer le code</button><button class="ghost" onclick="toggleLockPanel()">✕ Fermer</button></div></div></header>
 <div class="wrap">
 <div class="toolbar noprint"><input id="q" placeholder="🔍 Rechercher une tâche, ex: fuel filter, turbo, oil…" style="flex:1;min-width:220px">
@@ -228,91 +231,89 @@ function resetAll(){if(confirm('Réinitialiser les validations et compteurs ?'))
 function exportCSV(){const eq=DATA[currentTab];let csv='Equipement;Tache;Page;Intervalle;Last Done;Due;Restant;Statut\n';eq.tasks.forEach(t=>{const c=calc(eq,t);csv+=`"${titleOf(eq)}";"${t.name}";${t.page||''};${t.interval||''};${t.last||''};${c.due||t.due||''};${c.remain} ${c.unit};${c.status}\n`});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='PMS_'+eq.id+'.csv';a.click();}
 window.addEventListener('resize',setStickyTop);setStickyTop();setTimeout(setStickyTop,200);applyPMSName();document.getElementById('q').addEventListener('input',render);document.getElementById('fStatus').addEventListener('change',render);document.getElementById('fInt').addEventListener('change',render);render();
 
-/* ===== SYNCHRONISATION SUPABASE ENTRE APPAREILS ===== */
-let syncCfg=null, syncActive=false, syncTimer=null, syncPollTimer=null, syncPulling=false;
+
+/* ===== SYNCHRONISATION FIREBASE — MÊME PROJET QUE STOCK (stock-8e896), collection séparée "pms" ===== */
+const FIREBASE_CONFIG = {
+  apiKey: "COLLE_TA_CONFIG_STOCK_ICI",
+  authDomain: "stock-8e896.firebaseapp.com",
+  projectId: "stock-8e896",
+  storageBucket: "stock-8e896.firebasestorage.app",
+  messagingSenderId: "COLLE_TA_CONFIG_STOCK_ICI",
+  appId: "COLLE_TA_CONFIG_STOCK_ICI"
+};
+let syncCfg=null, syncActive=false, syncTimer=null, syncPulling=false, fbUnsub=null, fbUser=null;
 function syncGetLastRemote(){try{return Number(localStorage.getItem('pms_sync_last_remote')||0)||0;}catch(e){return 0;}}
 function syncSetLastRemote(v){try{localStorage.setItem('pms_sync_last_remote',String(v));}catch(e){}}
 let syncLastRemote=syncGetLastRemote();
 function syncSetStatus(msg){var el=document.getElementById('syncStatus');if(el)el.textContent=msg;}
 function syncDeviceId(){var id=localStorage.getItem('pms_device_id');if(!id){id='appareil-'+Math.random().toString(36).slice(2,8);localStorage.setItem('pms_device_id',id);}return id;}
-function syncPushDebounced(){if(!syncActive||!syncCfg)return;clearTimeout(syncTimer);syncTimer=setTimeout(syncPushNow,1000);}
+function fbReady(){ return FIREBASE_CONFIG.apiKey && !String(FIREBASE_CONFIG.apiKey).includes('COLLE_'); }
+function fbInit(){ if(!fbReady()) return false; try{ if(!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG); return true; }catch(e){ syncSetStatus('Config Firebase invalide : '+e.message); return false; } }
+function fbDoc(){ return firebase.firestore().collection('pms').doc(fbUser.uid); }
+function syncPushDebounced(){if(!syncActive||!fbUser)return;clearTimeout(syncTimer);syncTimer=setTimeout(syncPushNow,1000);}
 async function syncPushNow(){
-  if(!syncActive||!syncCfg){syncSetStatus('Active d’abord la synchro avec ton URL et ta clé Supabase.');return;}
+  if(!syncActive||!fbUser){syncSetStatus('Connecte-toi d’abord au compte cloud Firebase.');return;}
   try{
-    var raw=localStorage.getItem('pms_indian_v1');
-    if(!raw){syncSetStatus('Rien à envoyer pour le moment.');return;}
-    var payload=JSON.parse(raw);
-    var data={id:1,payload:payload,updated_at:Date.now(),device:syncDeviceId()};
-    syncLastRemote=data.updated_at;syncSetLastRemote(data.updated_at);
-    var url=syncCfg.url.replace(/\/$/,'')+'/rest/v1/pms_state';
-    var res=await fetch(url,{method:'POST',headers:{'apikey':syncCfg.key,'Authorization':'Bearer '+syncCfg.key,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=representation'},body:JSON.stringify(data)});
-    if(!res.ok)throw new Error('Supabase a répondu '+res.status+' — vérifie que la table pms_state existe.');
-    syncSetStatus('✅ Envoyé à '+new Date(data.updated_at).toLocaleTimeString('fr-FR')+' depuis '+data.device+'.');
+    var raw=localStorage.getItem('pms_indian_v1'); if(!raw){syncSetStatus('Rien à envoyer pour le moment.');return;}
+    var payload=JSON.parse(raw); var ts=Date.now(); syncLastRemote=ts; syncSetLastRemote(ts);
+    await fbDoc().set({payload:payload, updated_at:ts, device:syncDeviceId()}, {merge:true});
+    syncSetStatus('✅ Envoyé Firebase PMS à '+new Date(ts).toLocaleTimeString('fr-FR')+' depuis '+syncDeviceId()+'.');
   }catch(e){syncSetStatus('❌ Envoi échoué : '+e.message);}
 }
-async function syncPull(){
-  if(!syncActive||!syncCfg||syncPulling)return;
-  syncPulling=true;
-  try{
-    var url=syncCfg.url.replace(/\/$/,'')+'/rest/v1/pms_state?id=eq.1&select=payload,updated_at,device';
-    var res=await fetch(url,{headers:{'apikey':syncCfg.key,'Authorization':'Bearer '+syncCfg.key}});
-    if(!res.ok)throw new Error('Supabase a répondu '+res.status);
-    var rows=await res.json();
-    if(!rows.length)return;
-    var v=rows[0];
-    if(v.device===syncDeviceId())return;
-    if(!v.updated_at||v.updated_at<=syncLastRemote)return;
-    var newRaw=JSON.stringify(v.payload);
-    var curRaw=localStorage.getItem('pms_indian_v1');
-    syncLastRemote=v.updated_at;syncSetLastRemote(v.updated_at);
-    if(newRaw===curRaw)return;
-    localStorage.setItem('pms_indian_v1',newRaw);
-    syncSetStatus('⬇ Modifications reçues de '+(v.device||'un autre appareil')+' — rechargement…');
-    setTimeout(function(){location.reload();},600);
-  }catch(e){}
-  finally{syncPulling=false;}
-}
-function syncActivate(){
-  var url=(document.getElementById('syncUrl').value||'').trim();
-  var key=(document.getElementById('syncKey').value||'').trim();
-  var dev=(document.getElementById('syncDevice').value||'').trim();
-  if(!url||!key){syncSetStatus('❌ Mets ton URL Supabase et ta clé anon.');return;}
-  syncCfg={url:url,key:key};
-  localStorage.setItem('pms_sync_config',JSON.stringify(syncCfg));
-  if(dev)localStorage.setItem('pms_device_name',dev);
-  syncActive=true;
-  syncSetStatus('🔄 Connecté à Supabase — vérification toutes les 5 secondes…');
-  syncPull();
-  clearInterval(syncPollTimer);
-  syncPollTimer=setInterval(syncPull,5000);
-  (async function(){
+function startFbListener(){
+  if(fbUnsub) fbUnsub();
+  fbUnsub = fbDoc().onSnapshot(function(snap){
+    if(!snap.exists || syncPulling) return;
     try{
-      var u=url.replace(/\/$/,'')+'/rest/v1/pms_state?id=eq.1&select=id';
-      var r=await fetch(u,{headers:{'apikey':key,'Authorization':'Bearer '+key}});
-      var rows=await r.json();
-      if(!rows.length)syncPushNow();
+      var v=snap.data()||{}; if(!v.updated_at || v.updated_at<=syncLastRemote) return;
+      if(v.device===syncDeviceId()) return;
+      var newRaw=JSON.stringify(v.payload||{}); var curRaw=localStorage.getItem('pms_indian_v1');
+      syncLastRemote=v.updated_at; syncSetLastRemote(v.updated_at);
+      if(newRaw===curRaw) return;
+      localStorage.setItem('pms_indian_v1', newRaw);
+      syncSetStatus('⬇ Modifications reçues de '+(v.device||'un autre appareil')+' — rechargement…');
+      setTimeout(function(){location.reload();},600);
     }catch(e){}
-  })();
+  }, function(){});
 }
-function syncDeactivate(){
-  syncActive=false;syncCfg=null;
-  clearInterval(syncPollTimer);clearTimeout(syncTimer);
-  localStorage.removeItem('pms_sync_config');
-  syncSetStatus('Synchro désactivée. Tes données restent enregistrées sur cet appareil.');
+async function syncSignUp(){
+  try{
+    if(!fbInit()) throw new Error('Colle d’abord ta config Firebase Stock dans index.html (cherche COLLE_TA_CONFIG_STOCK_ICI).');
+    var email=(document.getElementById('syncEmail').value||'').trim(), pw=document.getElementById('syncPassword').value||'';
+    if(!email||pw.length<6) throw new Error('E-mail + mot de passe cloud de 6 caractères minimum.');
+    var cred=await firebase.auth().createUserWithEmailAndPassword(email,pw);
+    fbUser=cred.user; syncActive=true; syncSetStatus('Compte créé : '+email+' — synchronisation…'); startFbListener(); await syncPushNow();
+  }catch(e){ syncSetStatus('❌ '+e.message); }
+}
+async function syncLogin(){
+  try{
+    if(!fbInit()) throw new Error('Colle d’abord ta config Firebase Stock dans index.html (cherche COLLE_TA_CONFIG_STOCK_ICI).');
+    var email=(document.getElementById('syncEmail').value||'').trim(), pw=document.getElementById('syncPassword').value||'';
+    if(!email||!pw) throw new Error('Saisis ton e-mail et ton mot de passe cloud.');
+    var cred=await firebase.auth().signInWithEmailAndPassword(email,pw);
+    fbUser=cred.user; syncActive=true; syncSetStatus('Connecté Firebase : '+email+' — récupération…'); startFbListener();
+    var snap=await fbDoc().get();
+    if(snap.exists){ var v=snap.data()||{}; if(v.payload){ localStorage.setItem('pms_indian_v1', JSON.stringify(v.payload)); syncLastRemote=v.updated_at||Date.now(); syncSetLastRemote(syncLastRemote); location.reload(); return; } }
+    await syncPushNow();
+  }catch(e){ syncSetStatus('❌ '+e.message); }
+}
+function syncActivate(){ syncLogin(); }
+async function syncPull(){ /* temps réel via onSnapshot, gardé pour compatibilité */ if(syncActive&&fbUser){ try{ var snap=await fbDoc().get(); if(snap.exists){ var v=snap.data()||{}; if(v.updated_at>syncLastRemote && v.device!==syncDeviceId()){ localStorage.setItem('pms_indian_v1', JSON.stringify(v.payload||{})); syncLastRemote=v.updated_at; syncSetLastRemote(v.updated_at); location.reload(); } } }catch(e){} } }
+async function syncDeactivate(){
+  try{ if(fbInit()) await firebase.auth().signOut(); }catch(e){}
+  syncActive=false; fbUser=null; if(fbUnsub){fbUnsub();fbUnsub=null;}
+  syncSetStatus('Déconnecté du cloud. Tes données restent enregistrées sur cet appareil.');
 }
 (function syncAutoStart(){
-  var saved=localStorage.getItem('pms_sync_config');
-  if(!saved)return;
-  try{
-    var cfg=JSON.parse(saved);
-    var u=document.getElementById('syncUrl');if(u)u.value=cfg.url||'';
-    var k=document.getElementById('syncKey');if(k)k.value=cfg.key||'';
-    var nm=localStorage.getItem('pms_device_name');var d=document.getElementById('syncDevice');if(d&&nm)d.value=nm;
-    setTimeout(syncActivate,500);
-  }catch(e){}
+  if(!fbInit()){ syncSetStatus('Colle ta config Firebase Stock dans index.html (cherche COLLE_TA_CONFIG_STOCK_ICI). En attendant : local + offline.'); return; }
+  firebase.auth().onAuthStateChanged(function(u){
+    if(u){ fbUser=u; syncActive=true; syncSetStatus('🔄 Connecté Firebase : '+u.email+' — synchro PMS active'); startFbListener(); }
+    else { fbUser=null; syncActive=false; }
+  });
 })();
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&syncActive)syncPull();});
 window.addEventListener('online',function(){if(syncActive){syncPull();syncPushNow();}});
+if('serviceWorker' in navigator){ window.addEventListener('load',function(){ navigator.serviceWorker.register('./sw.js').catch(function(){}); }); }
 
 /* ===== CODE DE PROTECTION : AJOUT / MODIFICATION / SUPPRESSION ===== */
 function needCode(label){
