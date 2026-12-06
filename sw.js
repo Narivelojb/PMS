@@ -1,29 +1,14 @@
-/* PMS - T/S INDIAN OCEAN : hors ligne + mise à jour auto dès que la connexion revient */
-const CACHE = 'pms-v26';
-const FILES = ['index.html','manifest.json','icon-192.png','icon-512.png'];
-
-self.addEventListener('install', function(e){
-  e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(FILES); }).then(function(){ return self.skipWaiting(); }));
-});
-
-self.addEventListener('activate', function(e){
-  e.waitUntil(caches.keys().then(function(keys){
-    return Promise.all(keys.filter(function(k){ return k !== CACHE; }).map(function(k){ return caches.delete(k); }));
-  }).then(function(){ return self.clients.claim(); }));
-});
-
-self.addEventListener('fetch', function(e){
-  if(e.request.method !== 'GET') return;
-  e.respondWith(
-    caches.match(e.request, {ignoreSearch:true}).then(function(hit){
-      var net = fetch(e.request).then(function(res){
-        if(res && res.status === 200){
-          var copy = res.clone();
-          caches.open(CACHE).then(function(c){ c.put(e.request, copy); });
-        }
-        return res;
-      }).catch(function(){ return hit; });
-      return hit || net;
-    })
-  );
+// PMS T/S INDIAN OCEAN - hors-ligne, sans modifier index.html
+// Ne met JAMAIS en cache les appels Supabase (rest/v1, auth/v1) : sinon la synchro serait fausse.
+const CACHE='pms-indian-v1';
+const FILES=['./','./index.html','./manifest.json','./icon-512.png','./icon-192.png','./icon.png'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES).catch(()=>{})).then(()=>self.skipWaiting()));});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
+self.addEventListener('fetch',e=>{
+  const u=e.request.url;
+  if(e.request.method!=='GET') return;
+  // API Supabase : toujours réseau, jamais cache
+  if(u.includes('/rest/v1/')||u.includes('/auth/v1/')||u.includes('supabase')){e.respondWith(fetch(e.request));return;}
+  // App : réseau d'abord, cache si hors-ligne
+  e.respondWith(fetch(e.request).then(res=>{let c=res.clone();caches.open(CACHE).then(ca=>ca.put(e.request,c));return res;}).catch(()=>caches.match(e.request).then(r=>r||caches.match('./index.html'))));
 });
