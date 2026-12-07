@@ -58,13 +58,12 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head><body>
-<div id="syncBanner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:99999;background:#0369a1;color:#fff;padding:10px 14px;font-size:14px;font-weight:700;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.4)">⬇ Modifications reçues d'un autre appareil — application automatique dans 3 secondes si tu ne tapes pas… &nbsp;<button onclick="location.reload()" style="background:#fff;color:#0369a1;border:none;padding:7px 14px;border-radius:999px;font-weight:800;cursor:pointer;margin-left:8px">✅ Appliquer maintenant</button> <button onclick="document.getElementById('syncBanner').style.display='none'" style="background:transparent;color:#fff;border:1px solid #fff;padding:7px 12px;border-radius:999px;cursor:pointer;margin-left:6px">Plus tard</button></div>
-<script>var _lastType=0;document.addEventListener('keydown',function(){_lastType=Date.now();});document.addEventListener('input',function(){_lastType=Date.now();});function _userIsTyping(){try{if(document.getElementById('overlay')&&document.getElementById('overlay').classList.contains('show'))return true;var a=document.activeElement;if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT'))return true;if(Date.now()-_lastType<3000)return true;}catch(e){}return false;}</script>
+
 <header>
 <div class="hrow"><h1 style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span id="pmsTitle">PMS</span> <span id="pmsVessel">T/S INDIAN OCEAN</span><button class="ghost" onclick="renamePMS()">✏ Renommer le PMS</button></h1><div class="pms-datetime" style="margin-left:auto;margin-top:0"><span id="pmsDateTime">—</span></div></div>
 <div class="hrow" style="margin-top:10px"><div style="display:flex;gap:8px"><span class="gearwrap"><button class="gearbtn" id="gearBtn" title="Paramètres" aria-label="Paramètres" onclick="toggleGear(event)">⚙</button><div class="gearmenu" id="gearMenu"><button class="primary" onclick="closeGear();exportCSV()">⬇ Export CSV</button><button class="ghost" onclick="closeGear();window.print()">🖨 Imprimer / PDF</button><button class="ghost" onclick="closeGear();toggleSyncPanel()">🔄 Synchronisation</button><button class="ghost" onclick="closeGear();toggleLockPanel()">🔒 Code de protection</button><button class="ghost danger" onclick="closeGear();resetAll()">↩ Réinitialiser</button></div></span><button class="ghost" title="Modifier / Renommer cet appareil" onclick="renameEq(DATA[currentTab].id)" style="padding:8px 12px">✏</button><button class="ghost" title="Ajouter une tâche à cet appareil" onclick="addTask(DATA[currentTab].id)" style="padding:8px 12px">➕</button><button class="ghost" title="Supprimer cet appareil" style="border-color:#7f1d1d;color:#fca5a5;padding:8px 12px" onclick="deleteEquipment(DATA[currentTab].id)">🗑</button><button onclick="addEquipment()" title="Ajouter un appareil" aria-label="Ajouter un appareil" style="font-size:22px;line-height:1;padding:8px 16px;border-radius:12px">+</button></div><div class="top"><div class="card click" id="card-all" onclick="showAlertList('all')"><b id="cTotal">—</b><i>TÂCHES TOTALES</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="card-late" onclick="showAlertList('late')"><b id="cLate" style="color:#f87171">—</b><i>EN RETARD</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="card-soon" onclick="showAlertList('soon')"><b id="cSoon" style="color:#fbbf24">—</b><i>À SURVEILLER</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="card-done" onclick="showAlertList('done')"><b id="cDone" style="color:#4ade80">—</b><i>FAITES (SESSION)</i><span class="hint">👆 Cliquer = voir la liste</span></div></div></div>
 <div class="hrow" style="margin-top:10px"><select id="eqSelect" class="bigselect" onchange="currentTab=Number(this.value);render()"></select><div class="top"><div class="card click" id="eqCard-late" onclick="showEqList('late')"><b id="eqKpiLate" style="color:#f87171">—</b><i>EN RETARD</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="eqCard-soon" onclick="showEqList('soon')"><b id="eqKpiSoon" style="color:#fbbf24">—</b><i>À SURVEILLER</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="eqCard-ok" onclick="showEqList('ok')"><b id="eqKpiOk" style="color:#4ade80">—</b><i>OK</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card" title="Compteur actuel — cliquer pour modifier"><input id="eqKpiHoursInput" type="number" onchange="currents[DATA[currentTab].id]=Number(this.value);save();render()" style="width:100%;font-size:22px;font-weight:800;background:transparent;border:none;color:#fff;padding:0;text-align:left;outline:none" placeholder="—"></div></div></div>
-<div class="syncpanel noprint" id="syncPanel"><h3 style="margin:0 0 8px">🔄 Synchronisation Firebase — même projet que Stock</h3><div class="muted" style="margin-bottom:10px">Projet <b>stock-8e896</b>, collection séparée <b>pms</b> : Stock et PMS ne se mélangent pas. Utilise le <b>même compte e-mail / mot de passe cloud</b> que pour Stock sur les 2 appareils. Chaque modification s'envoie toute seule, chaque appareil reçoit les modifications de l'autre dès qu'il est en ligne. Hors ligne : tout reste enregistré localement.</div><label class="small">E-mail du compte cloud</label><input id="syncEmail" type="email" placeholder="vous@exemple.com" style="margin-bottom:10px"><label class="small">Mot de passe du compte cloud</label><input id="syncPassword" type="password" placeholder="Mot de passe Firebase" style="margin-bottom:10px"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><input id="syncDevice" placeholder="Nom de cet appareil, ex : Tablette" style="flex:1;min-width:160px"><button onclick="syncSignUp()">✅ Créer le compte</button><button onclick="syncLogin()">🔑 Se connecter</button><button class="ghost" onclick="syncPushNow()">⬆ Envoyer maintenant</button><button class="ghost" style="border-color:#7f1d1d;color:#fca5a5" onclick="syncDeactivate()">⛔ Déconnecter</button></div><div class="small" id="syncStatus" style="margin-top:10px">Synchro désactivée.</div></div>
+<div class="syncpanel noprint" id="syncPanel"><h3 style="margin:0 0 8px">🔄 Synchronisation Firebase — même projet que Stock</h3><div class="muted" style="margin-bottom:10px">Projet <b>stock-8e896</b>, collection séparée <b>pms</b> : Stock et PMS ne se mélangent pas. Utilise le <b>même compte e-mail / mot de passe cloud</b> que pour Stock sur les 2 appareils. Chaque modification s'envoie toute seule, chaque appareil reçoit les modifications de l'autre dès qu'il est en ligne. Hors ligne : tout reste enregistré localement.</div><label class="small">E-mail du compte cloud</label><input id="syncEmail" type="email" placeholder="vous@exemple.com" style="margin-bottom:10px"><label class="small">Mot de passe du compte cloud</label><input id="syncPassword" type="password" placeholder="Mot de passe Firebase" style="margin-bottom:10px"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><input id="syncDevice" placeholder="Nom auto — tu n’as plus besoin de taper ici" style="flex:1;min-width:160px"><button onclick="syncSignUp()">✅ Créer le compte</button><button onclick="syncLogin()">🔑 Se connecter</button><button class="ghost" onclick="syncPushNow()">⬆ Envoyer maintenant</button><button class="ghost" style="border-color:#7f1d1d;color:#fca5a5" onclick="syncDeactivate()">⛔ Déconnecter</button></div><div class="small" id="syncStatus" style="margin-top:10px">Synchro désactivée.</div></div>
 <div class="syncpanel noprint" id="lockPanel"><h3 style="margin:0 0 8px">🔒 Code de protection</h3><div class="muted" style="margin-bottom:10px">Quand un code est défini, il est demandé avant <b>d'ajouter, modifier ou supprimer un appareil ou une tâche</b>. Valider une tâche faite, changer le compteur et consulter l'historique restent libres, sans code.</div><div class="small" id="lockStatus" style="margin-bottom:10px">—</div><label class="small">Code actuel (obligatoire seulement si un code existe déjà)</label><input id="lockCurrent" type="password" inputmode="numeric" autocomplete="off" placeholder="Code actuel" style="margin-bottom:10px"><label class="small">Nouveau code</label><input id="lockNew" type="password" inputmode="numeric" autocomplete="off" placeholder="Nouveau code, ex : 1234" style="margin-bottom:10px"><div style="display:flex;gap:8px;flex-wrap:wrap"><button onclick="saveLockCode()">✅ Enregistrer le code</button><button class="ghost" style="border-color:#7f1d1d;color:#fca5a5" onclick="removeLockCode()">🔓 Supprimer le code</button><button class="ghost" onclick="toggleLockPanel()">✕ Fermer</button></div></div></header>
 <div class="wrap">
 <div class="toolbar noprint"><input id="q" placeholder="🔍 Rechercher une tâche, ex: fuel filter, turbo, oil…" style="flex:1;min-width:220px">
@@ -278,6 +277,7 @@ let DATA=[{"id": "MAIN ENGINE", "title": "MAIN ENGINE — T/S INDIAN OCEAN", "cu
 {"name": "TEST AND CHECK EMERGENCY LIGHT", "page": "", "interval": "WEEKLY", "last": "2025-06-29", "due": "2025-06-29", "remain": null, "unit": "semaine", "status": "OK", "type": "weekly", "weeks": ["2025-06-08", "2025-06-15", "2025-06-22", "2025-06-29"]},
 {"name": "MANOEUVRING DAVIT WINCH", "page": "", "interval": "WEEKLY", "last": "2025-06-29", "due": "2025-06-29", "remain": null, "unit": "semaine", "status": "OK", "type": "weekly", "weeks": ["2025-06-08", "2025-06-15", "2025-06-22", "2025-06-29"]},
 {"name": "FIRE ALARM TEST — POOP / OFFICER / BRIDGE / FORECASTLE / MAIN DECK", "page": "", "interval": "WEEKLY", "last": "2025-06-29", "due": "2025-06-29", "remain": null, "unit": "semaine", "status": "OK", "type": "weekly", "weeks": ["2025-06-08", "2025-06-15", "2025-06-22", "2025-06-29"]}]}];
+var __PMS_BASE_DATA=JSON.parse(JSON.stringify(DATA));
 let state=JSON.parse(localStorage.getItem('pms_indian_v1')||'{}');
 let currentTab=0, doneMap=state.done||{}, hist=state.hist||[], currents=state.currents||{};
 let names=state.names||{};
@@ -427,6 +427,24 @@ async function syncPushNow(){
   }catch(e){syncSetStatus('❌ Envoi échoué : '+e.message);}
 }
 /* CORRIGE listener : ne recharge plus si une modale est ouverte (sinon tu perdais ce que tu tapais). Un seul reload, débouncé. */
+// APPLIQUE SANS RECHARGER : met à jour les données en mémoire et ré-affiche, sans couper ce que tu tapes
+function applyRemoteSilently(payload){
+  try{
+    doneMap=payload.done||{}; hist=payload.hist||[]; currents=payload.currents||{};
+    names=payload.names||{}; pmsMeta=payload.pms||{title:'PMS',vessel:'T/S INDIAN OCEAN'};
+    customEqs=payload.customEqs||[]; deletedIds=payload.deletedIds||[];
+    addedTasks=payload.addedTasks||{}; taskLists=payload.taskLists||{}; lockCode=payload.code||'';
+    DATA=JSON.parse(JSON.stringify(__PMS_BASE_DATA));
+    if(deletedIds.length) DATA=DATA.filter(function(e){return deletedIds.indexOf(e.id)<0;});
+    customEqs.forEach(function(e){if(!DATA.find(function(x){return x.id===e.id;})) DATA.push(e);});
+    Object.keys(addedTasks).forEach(function(eqId){var eq=DATA.find(function(x){return x.id===eqId;});if(eq){addedTasks[eqId].forEach(function(tt){if(!eq.tasks.find(function(x){return x._custom===tt._custom;})) eq.tasks.push(tt);});}});
+    Object.keys(taskLists).forEach(function(eqId){var eq=DATA.find(function(x){return x.id===eqId;});if(eq) eq.tasks=taskLists[eqId];});
+    if(currentTab>=DATA.length) currentTab=0;
+    try{applyPMSName();}catch(e){}
+    try{render();}catch(e){}
+    try{lockStatus();}catch(e){}
+  }catch(e){}
+}
 let _reloadTimer=null;
 function startFbListener(){
   if(fbUnsub) fbUnsub();
@@ -438,22 +456,16 @@ function startFbListener(){
       var newRaw=JSON.stringify(v.payload||{}); var curRaw=localStorage.getItem('pms_indian_v1');
       syncLastRemote=v.updated_at; syncSetLastRemote(v.updated_at);
       if(newRaw===curRaw) return;
-      // SYNCHRO INSTANTANEE DOUCE : sauve en local, puis :
-      // - si tu ne tapes pas -> recharge toute seule après 3s (instantané)
-      // - si tu tapes / modale ouverte -> affiche juste la barre, ne dérange pas
+      // SYNCHRO 100% AUTO SILENCIEUSE : pas de reload, pas de bouton, pas de barre.
+      // Sauve en local + met à jour l'écran tout seul, même si tu es en train de taper.
+      // Si une fenêtre (modale) est ouverte, on attend sa fermeture pour ne pas perdre ta frappe.
       localStorage.setItem('pms_indian_v1', newRaw);
-      syncSetStatus('⬇ Modifications reçues de '+(v.device||'un autre appareil')+'…');
-      var b=document.getElementById('syncBanner'); if(b) b.style.display='block';
-      clearTimeout(_reloadTimer);
-      _reloadTimer=setTimeout(function(){
-        try{
-          if(typeof _userIsTyping==='function' && _userIsTyping()){
-            syncSetStatus('⬇ Modifications reçues — clique sur Appliquer quand tu as fini.');
-            return;
-          }
-        }catch(e){}
-        location.reload();
-      },3000);
+      if(document.getElementById('overlay') && document.getElementById('overlay').classList.contains('show')){
+        syncSetStatus('⬇ Modifications reçues — elles s’appliqueront quand tu fermeras la fenêtre.');
+        return;
+      }
+      try{ applyRemoteSilently(v.payload||{}); }catch(e){}
+      syncSetStatus('✅ Synchronisé à '+new Date().toLocaleTimeString('fr-FR')+' depuis '+(v.device||'un autre appareil')+'.');
     }catch(e){}
   }, function(){});
 }
