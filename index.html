@@ -508,7 +508,7 @@ async function syncDeactivate(){
    Le listener onSnapshot suffit. En ligne, on pousse juste les modifs locales en attente. */
 window.addEventListener('online',function(){if(syncActive){setTimeout(function(){syncPushNow();},3000);}});
 /* CORRIGE : UN SEUL register sw.js, sans reload automatique sur activation (c'était la boucle de reload). */
-if('serviceWorker' in navigator){ window.addEventListener('load',function(){ if(location.protocol==='https:'||location.hostname==='localhost'){ navigator.serviceWorker.register('./sw.js').then(function(reg){ setInterval(function(){try{reg.update();}catch(e){}},6*60*60*1000); }).catch(function(){}); } }); }
+if('serviceWorker' in navigator){ window.addEventListener('load',function(){ if(location.protocol==='https:'||location.hostname==='localhost'){ navigator.serviceWorker.register('sw.js',{scope:'./'}).then(function(reg){ setInterval(function(){try{reg.update();}catch(e){}},6*60*60*1000); }).catch(function(){}); } }); }
 /* ===== CODE DE PROTECTION : AJOUT / MODIFICATION / SUPPRESSION ===== */
 function needCode(label){
   if(!lockCode) return true;
