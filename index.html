@@ -431,7 +431,7 @@ function startFbListener(){
   fbUnsub = fbDoc().onSnapshot(function(snap){
     if(!snap.exists || syncPulling) return;
     try{
-      var v=snap.data()||{}; if(!v.updated_at || v.updated_at<=syncLastRemote) return;
+      if(!v.updated_at) return;
       if(v.device===syncDeviceId()) return;
       var newRaw=JSON.stringify(v.payload||{}); var curRaw=localStorage.getItem('pms_indian_v1');
       syncLastRemote=v.updated_at; syncSetLastRemote(v.updated_at);
