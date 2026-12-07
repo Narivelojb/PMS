@@ -410,7 +410,7 @@ function syncGetLastRemote(){try{return Number(localStorage.getItem('pms_sync_la
 function syncSetLastRemote(v){try{localStorage.setItem('pms_sync_last_remote',String(v));}catch(e){}}
 let syncLastRemote=syncGetLastRemote();
 function syncSetStatus(msg){var el=document.getElementById('syncStatus');if(el)el.textContent=msg;}
-function syncDeviceId(){var id=localStorage.getItem('pms_device_id');if(!id){id='appareil-'+Math.random().toString(36).slice(2,8);localStorage.setItem('pms_device_id',id);}return id;}
+function syncDeviceId(){try{var n=document.getElementById('syncDevice');if(n&&n.value&&n.value.trim()){try{localStorage.setItem('pms_device_name',n.value.trim());}catch(e){}return n.value.trim();}var s=localStorage.getItem('pms_device_name');if(s&&s.trim()){if(n)n.value=s;return s.trim();}}catch(e){}var id=localStorage.getItem('pms_device_id');if(!id){id='appareil-'+Math.random().toString(36).slice(2,8);localStorage.setItem('pms_device_id',id);}return id;}
 function fbReady(){ return FIREBASE_CONFIG.apiKey && !String(FIREBASE_CONFIG.apiKey).includes('COLLE_'); }
 function fbInit(){ if(!fbReady()) return false; try{ if(!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG); return true; }catch(e){ syncSetStatus('Config Firebase invalide : '+e.message); return false; } }
 function fbDoc(){ return firebase.firestore().collection('pms').doc(fbUser.uid); }
@@ -431,7 +431,7 @@ function startFbListener(){
   fbUnsub = fbDoc().onSnapshot(function(snap){
     if(!snap.exists || syncPulling) return;
     try{
-      var v=snap.data()||{}; if(!v.updated_at || v.updated_at<=syncLastRemote) return;
+      var v=snap.data()||{}; if(!v.updated_at) return;
       if(v.device===syncDeviceId()) return;
       var newRaw=JSON.stringify(v.payload||{}); var curRaw=localStorage.getItem('pms_indian_v1');
       syncLastRemote=v.updated_at; syncSetLastRemote(v.updated_at);
@@ -499,6 +499,7 @@ function needCode(label){
   var _editTask=editTask; editTask=function(){ if(!needCode('modifier cette tâche'))return; return _editTask.apply(this,arguments); };
   var _deleteTask=deleteTask; deleteTask=function(){ if(!needCode('supprimer cette tâche'))return; return _deleteTask.apply(this,arguments); };
 })();
+try{var _sd=document.getElementById('syncDevice');var _saved=localStorage.getItem('pms_device_name')||'';if(_sd&&_saved)_sd.value=_saved;if(_sd)_sd.addEventListener('input',function(){try{localStorage.setItem('pms_device_name',_sd.value.trim());}catch(e){}});}catch(e){}
 lockStatus();
 </script>
 <div id="offlineBadge" style="position:fixed;bottom:10px;left:10px;z-index:9999;background:#111827;color:#fff;padding:8px 12px;border-radius:20px;font-size:13px;font-weight:700;display:none">📴 Hors ligne — tes données seront synchronisées au retour de la connexion</div>
