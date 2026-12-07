@@ -58,6 +58,7 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head><body>
+<div id="syncBanner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:99999;background:#0369a1;color:#fff;padding:10px 14px;font-size:14px;font-weight:700;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.4)">⬇ Modifications reçues d'un autre appareil &nbsp;<button onclick="location.reload()" style="background:#fff;color:#0369a1;border:none;padding:7px 14px;border-radius:999px;font-weight:800;cursor:pointer;margin-left:8px">✅ Appliquer maintenant</button> <button onclick="document.getElementById('syncBanner').style.display='none'" style="background:transparent;color:#fff;border:1px solid #fff;padding:7px 12px;border-radius:999px;cursor:pointer;margin-left:6px">Plus tard</button></div>
 <header>
 <div class="hrow"><h1 style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span id="pmsTitle">PMS</span> <span id="pmsVessel">T/S INDIAN OCEAN</span><button class="ghost" onclick="renamePMS()">✏ Renommer le PMS</button></h1><div class="pms-datetime" style="margin-left:auto;margin-top:0"><span id="pmsDateTime">—</span></div></div>
 <div class="hrow" style="margin-top:10px"><div style="display:flex;gap:8px"><span class="gearwrap"><button class="gearbtn" id="gearBtn" title="Paramètres" aria-label="Paramètres" onclick="toggleGear(event)">⚙</button><div class="gearmenu" id="gearMenu"><button class="primary" onclick="closeGear();exportCSV()">⬇ Export CSV</button><button class="ghost" onclick="closeGear();window.print()">🖨 Imprimer / PDF</button><button class="ghost" onclick="closeGear();toggleSyncPanel()">🔄 Synchronisation</button><button class="ghost" onclick="closeGear();toggleLockPanel()">🔒 Code de protection</button><button class="ghost danger" onclick="closeGear();resetAll()">↩ Réinitialiser</button></div></span><button class="ghost" title="Modifier / Renommer cet appareil" onclick="renameEq(DATA[currentTab].id)" style="padding:8px 12px">✏</button><button class="ghost" title="Ajouter une tâche à cet appareil" onclick="addTask(DATA[currentTab].id)" style="padding:8px 12px">➕</button><button class="ghost" title="Supprimer cet appareil" style="border-color:#7f1d1d;color:#fca5a5;padding:8px 12px" onclick="deleteEquipment(DATA[currentTab].id)">🗑</button><button onclick="addEquipment()" title="Ajouter un appareil" aria-label="Ajouter un appareil" style="font-size:22px;line-height:1;padding:8px 16px;border-radius:12px">+</button></div><div class="top"><div class="card click" id="card-all" onclick="showAlertList('all')"><b id="cTotal">—</b><i>TÂCHES TOTALES</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="card-late" onclick="showAlertList('late')"><b id="cLate" style="color:#f87171">—</b><i>EN RETARD</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="card-soon" onclick="showAlertList('soon')"><b id="cSoon" style="color:#fbbf24">—</b><i>À SURVEILLER</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="card-done" onclick="showAlertList('done')"><b id="cDone" style="color:#4ade80">—</b><i>FAITES (SESSION)</i><span class="hint">👆 Cliquer = voir la liste</span></div></div></div>
@@ -414,7 +415,7 @@ function syncDeviceId(){try{var n=document.getElementById('syncDevice');if(n&&n.
 function fbReady(){ return FIREBASE_CONFIG.apiKey && !String(FIREBASE_CONFIG.apiKey).includes('COLLE_'); }
 function fbInit(){ if(!fbReady()) return false; try{ if(!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG); return true; }catch(e){ syncSetStatus('Config Firebase invalide : '+e.message); return false; } }
 function fbDoc(){ return firebase.firestore().collection('pms').doc(fbUser.uid); }
-function syncPushDebounced(){if(!syncActive||!fbUser)return;clearTimeout(syncTimer);syncTimer=setTimeout(syncPushNow,1000);}
+function syncPushDebounced(){if(!syncActive||!fbUser)return;clearTimeout(syncTimer);syncTimer=setTimeout(syncPushNow,3000);}
 async function syncPushNow(){
   if(!syncActive||!fbUser){syncSetStatus('Connecte-toi d’abord au compte cloud Firebase.');return;}
   try{
@@ -436,10 +437,11 @@ function startFbListener(){
       var newRaw=JSON.stringify(v.payload||{}); var curRaw=localStorage.getItem('pms_indian_v1');
       syncLastRemote=v.updated_at; syncSetLastRemote(v.updated_at);
       if(newRaw===curRaw) return;
+      // SYNCHRO DOUCE : on ne recharge PLUS tout seul, sinon tu ne peux rien faire.
+      // On sauve en local, on affiche juste la barre en haut. Tu cliques quand tu veux.
       localStorage.setItem('pms_indian_v1', newRaw);
-      if(document.getElementById('overlay').classList.contains('show')){ syncSetStatus('⬇ Modifications reçues — elles s’appliqueront quand tu fermeras la fenêtre.'); return; }
-      syncSetStatus('⬇ Modifications reçues de '+(v.device||'un autre appareil')+' — rechargement…');
-      clearTimeout(_reloadTimer); _reloadTimer=setTimeout(function(){location.reload();},600);
+      syncSetStatus('⬇ Modifications reçues de '+(v.device||'un autre appareil')+' — clique sur Appliquer en haut quand tu as fini.');
+      var b=document.getElementById('syncBanner'); if(b) b.style.display='block';
     }catch(e){}
   }, function(){});
 }
@@ -480,7 +482,7 @@ async function syncDeactivate(){
 })();
 /* CORRIGE : SUPPRIME visibilitychange + online qui faisaient syncPull() -> reload à chaque retour sur l'onglet.
    Le listener onSnapshot suffit. En ligne, on pousse juste les modifs locales en attente. */
-window.addEventListener('online',function(){if(syncActive){syncPushNow();}});
+window.addEventListener('online',function(){if(syncActive){setTimeout(function(){syncPushNow();},3000);}});
 /* CORRIGE : UN SEUL register sw.js, sans reload automatique sur activation (c'était la boucle de reload). */
 if('serviceWorker' in navigator){ window.addEventListener('load',function(){ if(location.protocol==='https:'||location.hostname==='localhost'){ navigator.serviceWorker.register('./sw.js').then(function(reg){ setInterval(function(){try{reg.update();}catch(e){}},6*60*60*1000); }).catch(function(){}); } }); }
 /* ===== CODE DE PROTECTION : AJOUT / MODIFICATION / SUPPRESSION ===== */
