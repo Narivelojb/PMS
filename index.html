@@ -410,7 +410,9 @@ function syncGetLastRemote(){try{return Number(localStorage.getItem('pms_sync_la
 function syncSetLastRemote(v){try{localStorage.setItem('pms_sync_last_remote',String(v));}catch(e){}}
 let syncLastRemote=syncGetLastRemote();
 function syncSetStatus(msg){var el=document.getElementById('syncStatus');if(el)el.textContent=msg;}
-function syncDeviceId(){var id=localStorage.getItem('pms_device_id');if(!id){id='appareil-'+Math.random().toString(36).slice(2,8);localStorage.setItem('pms_device_id',id);}return id;}
+function syncDeviceId(){
+   try{ var n = document.getElementById('syncDevice'); if(n && n.value && n.value.trim()) return n.value.trim(); }catch(e){}
+ var id=localStorage.getItem('pms_device_id');if(!id){id='appareil-'+Math.random().toString(36).slice(2,8);localStorage.setItem('pms_device_id',id);}return id;}
 function fbReady(){ return FIREBASE_CONFIG.apiKey && !String(FIREBASE_CONFIG.apiKey).includes('COLLE_'); }
 function fbInit(){ if(!fbReady()) return false; try{ if(!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG); return true; }catch(e){ syncSetStatus('Config Firebase invalide : '+e.message); return false; } }
 function fbDoc(){ return firebase.firestore().collection('pms').doc(fbUser.uid); }
@@ -431,7 +433,8 @@ function startFbListener(){
   fbUnsub = fbDoc().onSnapshot(function(snap){
     if(!snap.exists || syncPulling) return;
     try{
-      if(!v.updated_at) return;
+  var v = snap.data() || {};
+  if(!v.updated_at) return;
       if(v.device===syncDeviceId()) return;
       var newRaw=JSON.stringify(v.payload||{}); var curRaw=localStorage.getItem('pms_indian_v1');
       syncLastRemote=v.updated_at; syncSetLastRemote(v.updated_at);
