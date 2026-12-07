@@ -54,15 +54,11 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700}
 <meta name="msapplication-TileImage" content="icon-512.png">
 <meta name="theme-color" content="#0b1220">
 <!-- CORRIGE : 1er script SW SUPPRIME (il doublonnait celui du bas + faisait location.reload() à chaque activation -> boucle) -->
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head><body>
 <header>
 <div class="hrow"><h1 style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span id="pmsTitle">PMS</span> <span id="pmsVessel">T/S INDIAN OCEAN</span><button class="ghost" onclick="renamePMS()">✏ Renommer le PMS</button></h1><div class="pms-datetime" style="margin-left:auto;margin-top:0"><span id="pmsDateTime">—</span></div></div>
-<div class="hrow" style="margin-top:10px"><div style="display:flex;gap:8px"><span class="gearwrap"><button class="gearbtn" id="gearBtn" title="Paramètres" aria-label="Paramètres" onclick="toggleGear(event)">⚙</button><div class="gearmenu" id="gearMenu"><button class="primary" onclick="closeGear();exportCSV()">⬇ Export CSV</button><button class="ghost" onclick="closeGear();window.print()">🖨 Imprimer / PDF</button><button class="ghost" onclick="closeGear();toggleSyncPanel()">🔄 Synchronisation</button><button class="ghost" onclick="closeGear();toggleLockPanel()">🔒 Code de protection</button><button class="ghost danger" onclick="closeGear();resetAll()">↩ Réinitialiser</button></div></span><button class="ghost" title="Modifier / Renommer cet appareil" onclick="renameEq(DATA[currentTab].id)" style="padding:8px 12px">✏</button><button class="ghost" title="Ajouter une tâche à cet appareil" onclick="addTask(DATA[currentTab].id)" style="padding:8px 12px">➕</button><button class="ghost" title="Supprimer cet appareil" style="border-color:#7f1d1d;color:#fca5a5;padding:8px 12px" onclick="deleteEquipment(DATA[currentTab].id)">🗑</button><button onclick="addEquipment()" title="Ajouter un appareil" aria-label="Ajouter un appareil" style="font-size:22px;line-height:1;padding:8px 16px;border-radius:12px">+</button></div><div class="top"><div class="card click" id="card-all" onclick="showAlertList('all')"><b id="cTotal">—</b><i>TÂCHES TOTALES</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="card-late" onclick="showAlertList('late')"><b id="cLate" style="color:#f87171">—</b><i>EN RETARD</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="card-soon" onclick="showAlertList('soon')"><b id="cSoon" style="color:#fbbf24">—</b><i>À SURVEILLER</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="card-done" onclick="showAlertList('done')"><b id="cDone" style="color:#4ade80">—</b><i>FAITES (SESSION)</i><span class="hint">👆 Cliquer = voir la liste</span></div></div></div>
+<div class="hrow" style="margin-top:10px"><div style="display:flex;gap:8px"><span class="gearwrap"><button class="gearbtn" id="gearBtn" title="Paramètres" aria-label="Paramètres" onclick="toggleGear(event)">⚙</button><div class="gearmenu" id="gearMenu"><button class="primary" onclick="closeGear();exportCSV()">⬇ Export CSV</button><button class="ghost" onclick="closeGear();window.print()">🖨 Imprimer / PDF</button><button class="ghost" onclick="closeGear();toggleLockPanel()">🔒 Code de protection</button><button class="ghost danger" onclick="closeGear();resetAll()">↩ Réinitialiser</button></div></span><button class="ghost" title="Modifier / Renommer cet appareil" onclick="renameEq(DATA[currentTab].id)" style="padding:8px 12px">✏</button><button class="ghost" title="Ajouter une tâche à cet appareil" onclick="addTask(DATA[currentTab].id)" style="padding:8px 12px">➕</button><button class="ghost" title="Supprimer cet appareil" style="border-color:#7f1d1d;color:#fca5a5;padding:8px 12px" onclick="deleteEquipment(DATA[currentTab].id)">🗑</button><button onclick="addEquipment()" title="Ajouter un appareil" aria-label="Ajouter un appareil" style="font-size:22px;line-height:1;padding:8px 16px;border-radius:12px">+</button></div><div class="top"><div class="card click" id="card-all" onclick="showAlertList('all')"><b id="cTotal">—</b><i>TÂCHES TOTALES</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="card-late" onclick="showAlertList('late')"><b id="cLate" style="color:#f87171">—</b><i>EN RETARD</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="card-soon" onclick="showAlertList('soon')"><b id="cSoon" style="color:#fbbf24">—</b><i>À SURVEILLER</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="card-done" onclick="showAlertList('done')"><b id="cDone" style="color:#4ade80">—</b><i>FAITES (SESSION)</i><span class="hint">👆 Cliquer = voir la liste</span></div></div></div>
 <div class="hrow" style="margin-top:10px"><select id="eqSelect" class="bigselect" onchange="currentTab=Number(this.value);render()"></select><div class="top"><div class="card click" id="eqCard-late" onclick="showEqList('late')"><b id="eqKpiLate" style="color:#f87171">—</b><i>EN RETARD</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="eqCard-soon" onclick="showEqList('soon')"><b id="eqKpiSoon" style="color:#fbbf24">—</b><i>À SURVEILLER</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="eqCard-ok" onclick="showEqList('ok')"><b id="eqKpiOk" style="color:#4ade80">—</b><i>OK</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card" title="Compteur actuel — cliquer pour modifier"><input id="eqKpiHoursInput" type="number" onchange="currents[DATA[currentTab].id]=Number(this.value);save();render()" style="width:100%;font-size:22px;font-weight:800;background:transparent;border:none;color:#fff;padding:0;text-align:left;outline:none" placeholder="—"></div></div></div>
-<div class="syncpanel noprint" id="syncPanel"><h3 style="margin:0 0 8px">🔄 Synchronisation Firebase — même projet que Stock</h3><div class="muted" style="margin-bottom:10px">Projet <b>stock-8e896</b>, collection séparée <b>pms</b> : Stock et PMS ne se mélangent pas. Utilise le <b>même compte e-mail / mot de passe cloud</b> que pour Stock sur les 2 appareils. Chaque modification s'envoie toute seule, chaque appareil reçoit les modifications de l'autre dès qu'il est en ligne. Hors ligne : tout reste enregistré localement.</div><label class="small">E-mail du compte cloud</label><input id="syncEmail" type="email" placeholder="vous@exemple.com" style="margin-bottom:10px"><label class="small">Mot de passe du compte cloud</label><input id="syncPassword" type="password" placeholder="Mot de passe Firebase" style="margin-bottom:10px"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><input id="syncDevice" placeholder="Nom de cet appareil, ex : Tablette" style="flex:1;min-width:160px"><button onclick="syncSignUp()">✅ Créer le compte</button><button onclick="syncLogin()">🔑 Se connecter</button><button class="ghost" onclick="syncPushNow()">⬆ Envoyer maintenant</button><button class="ghost" style="border-color:#7f1d1d;color:#fca5a5" onclick="syncDeactivate()">⛔ Déconnecter</button></div><div class="small" id="syncStatus" style="margin-top:10px">Synchro désactivée.</div></div>
 <div class="syncpanel noprint" id="lockPanel"><h3 style="margin:0 0 8px">🔒 Code de protection</h3><div class="muted" style="margin-bottom:10px">Quand un code est défini, il est demandé avant <b>d'ajouter, modifier ou supprimer un appareil ou une tâche</b>. Valider une tâche faite, changer le compteur et consulter l'historique restent libres, sans code.</div><div class="small" id="lockStatus" style="margin-bottom:10px">—</div><label class="small">Code actuel (obligatoire seulement si un code existe déjà)</label><input id="lockCurrent" type="password" inputmode="numeric" autocomplete="off" placeholder="Code actuel" style="margin-bottom:10px"><label class="small">Nouveau code</label><input id="lockNew" type="password" inputmode="numeric" autocomplete="off" placeholder="Nouveau code, ex : 1234" style="margin-bottom:10px"><div style="display:flex;gap:8px;flex-wrap:wrap"><button onclick="saveLockCode()">✅ Enregistrer le code</button><button class="ghost" style="border-color:#7f1d1d;color:#fca5a5" onclick="removeLockCode()">🔓 Supprimer le code</button><button class="ghost" onclick="toggleLockPanel()">✕ Fermer</button></div></div></header>
 <div class="wrap">
 <div class="toolbar noprint"><input id="q" placeholder="🔍 Rechercher une tâche, ex: fuel filter, turbo, oil…" style="flex:1;min-width:220px">
@@ -307,7 +303,7 @@ function addTask(eqId){openModal('➕ Ajouter une tâche',[{label:'Nom de la tâ
 function editTask(eqId,idx){const eq=DATA.find(e=>e.id===eqId);const t=eq.tasks[idx];if(!t)return;openModal('✏ Renommer / Modifier la tâche',[{label:'Nom de la tâche',value:t.name},{label:'Intervalle (h)',value:String(t.interval||'')},{label:'Last Done (h)',value:String(t.last||'')}],vals=>{if(vals[0]&&vals[0].trim())t.name=vals[0].trim();if(vals[1]!=='')t.interval=Number(vals[1])||0;if(vals[2]!=='')t.last=Number(vals[2])||0;if(t.type==='hours')t.due=Number(t.last||0)+Number(t.interval||0);persistTasks(eqId);save();render();});}
 function deleteTask(eqId,idx){const eq=DATA.find(e=>e.id===eqId);const t=eq.tasks[idx];if(!t)return;openModal('🗑 Supprimer cette tâche ?',[{label:'Pour confirmer, tape SUPPRIMER',value:''},{label:'Tâche à supprimer',value:t.name}],vals=>{if((vals[0]||'').trim()!=='SUPPRIMER')return;eq.tasks.splice(idx,1);persistTasks(eqId);save();render();});}
 function setStickyTop(){var hd=document.querySelector('header');if(hd)document.documentElement.style.setProperty('--header-h',hd.offsetHeight+'px');}
-function syncQueuePush(){if(typeof syncPushDebounced==='function')syncPushDebounced();}
+function syncQueuePush(){}
 function save(){localStorage.setItem('pms_indian_v1',JSON.stringify({done:doneMap,hist:hist,currents:currents,names:names,pms:pmsMeta,customEqs:customEqs,deletedIds:deletedIds,addedTasks:addedTasks,taskLists:taskLists,code:lockCode}));syncQueuePush();}
 function curOf(eq){return currents[eq.id]!==undefined?currents[eq.id]:(eq.current||0)}
 function calc(eq,t){
@@ -335,7 +331,6 @@ function showAlertList(type){eqView=null;alertView=(alertView===type?null:type);
 function showEqList(status){alertView=null;eqView=(eqView===status?null:status);render();setTimeout(()=>{const el=document.getElementById('alertList');if(el&&eqView)el.scrollIntoView({behavior:'smooth',block:'start'});},60);}
 function toggleGear(e){e.stopPropagation();document.getElementById('gearMenu').classList.toggle('open');}
 function closeGear(){const m=document.getElementById('gearMenu');if(m)m.classList.remove('open');}
-function toggleSyncPanel(){const p=document.getElementById('syncPanel');if(p){p.classList.toggle('open');if(p.classList.contains('open'))p.scrollIntoView({behavior:'smooth',block:'start'});}}
 function toggleLockPanel(){const p=document.getElementById('lockPanel');if(p){p.classList.toggle('open');if(p.classList.contains('open')){lockStatus();p.scrollIntoView({behavior:'smooth',block:'start'});}}}
 function lockStatus(){var el=document.getElementById('lockStatus');if(el)el.textContent=lockCode?'🔒 Protection activée : un code est demandé pour ajouter, modifier ou supprimer un appareil ou une tâche.':'🔓 Aucun code pour le moment : tout le monde peut ajouter, modifier ou supprimer.';}
 function saveLockCode(){var cur=(document.getElementById('lockCurrent').value||'');var nw=(document.getElementById('lockNew').value||'').trim();if(lockCode&&cur!==lockCode){alert('❌ Code actuel incorrect.');return;}if(!nw){alert('Mets un nouveau code.');return;}lockCode=nw;save();document.getElementById('lockCurrent').value='';document.getElementById('lockNew').value='';lockStatus();alert('✅ Code enregistré. Il sera demandé pour ajouter, modifier ou supprimer un appareil ou une tâche.');}
@@ -400,89 +395,11 @@ function render(){
 function doTask(eqId,idx){const eq=DATA.find(e=>e.id===eqId);const t=eq.tasks[idx];openModal('✅ Faire la maintenance',[{label:'Nom du technicien',value:'Chef mécanicien'},{label:'Tâche',value:t.name}],vals=>{const tech=(vals[0]&&vals[0].trim())||'—';const key=eqId+'_'+idx;doneMap[key]=1;hist.push({eq:eqId,task:t.name,hours:curOf(eq),tech,date:new Date().toLocaleString('fr-FR')});if(t.type==='hours'){t.last=curOf(eq);t.due=Number(t.last)+Number(t.interval||0);}else{t.last=new Date().toISOString().slice(0,10);const d=new Date();if(String(t.interval).toLowerCase().includes('week'))d.setDate(d.getDate()+7);else if(t.interval==='daily')d.setDate(d.getDate()+1);else d.setDate(d.getDate()+30);t.due=d.toISOString().slice(0,10);}save();render();});}
 function undo(k){delete doneMap[k];save();render();}
 /* CORRIGE resetAll : avant il effaçait seulement le local, le cloud ramenait tout au reload. Maintenant il efface aussi le cloud. */
-async function resetAll(){if(!confirm('Réinitialiser les validations et compteurs ?'))return;if(!confirm('Vraiment effacer aussi dans le cloud ? Les 2 appareils repartiront à zéro.'))return;try{if(syncActive&&fbUser&&fbInit()){var ts=Date.now();syncLastRemote=ts;syncSetLastRemote(ts);await fbDoc().set({payload:{},updated_at:ts,device:syncDeviceId()},{merge:true});}}catch(e){}localStorage.removeItem('pms_indian_v1');try{localStorage.removeItem('pms_sync_last_remote');}catch(e){}location.reload();}
+async function resetAll(){if(!confirm('Réinitialiser les validations et compteurs sur CET appareil ?'))return;localStorage.removeItem('pms_indian_v1');location.reload();}
 function exportCSV(){const eq=DATA[currentTab];let csv='Equipement;Tache;Page;Intervalle;Last Done;Due;Restant;Statut\n';eq.tasks.forEach(t=>{const c=calc(eq,t);csv+=`"${titleOf(eq)}";"${t.name}";${t.page||''};${t.interval||''};${t.last||''};${c.due||t.due||''};${c.remain} ${c.unit};${c.status}\n`});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='PMS_'+eq.id+'.csv';a.click();}
 window.addEventListener('resize',setStickyTop);setStickyTop();setTimeout(setStickyTop,200);applyPMSName();document.getElementById('q').addEventListener('input',render);document.getElementById('fStatus').addEventListener('change',render);document.getElementById('fInt').addEventListener('change',render);render();
-/* ===== SYNCHRONISATION FIREBASE CORRIGEE ===== */
-const FIREBASE_CONFIG = {apiKey: "AIzaSyCm_t1NoJ5B_HMZE611XD_tVasqHSBPMXA",authDomain: "stock-8e896.firebaseapp.com",projectId: "stock-8e896",storageBucket: "stock-8e896.firebasestorage.app",messagingSenderId: "564178126888",appId: "1:564178126888:web:da11aae770b83095074d1d"};
-let syncCfg=null, syncActive=false, syncTimer=null, syncPulling=false, fbUnsub=null, fbUser=null;
-function syncGetLastRemote(){try{return Number(localStorage.getItem('pms_sync_last_remote')||0)||0;}catch(e){return 0;}}
-function syncSetLastRemote(v){try{localStorage.setItem('pms_sync_last_remote',String(v));}catch(e){}}
-let syncLastRemote=syncGetLastRemote();
-function syncSetStatus(msg){var el=document.getElementById('syncStatus');if(el)el.textContent=msg;}
-function syncDeviceId(){try{var n=document.getElementById('syncDevice');if(n&&n.value&&n.value.trim()){try{localStorage.setItem('pms_device_name',n.value.trim());}catch(e){}return n.value.trim();}var s=localStorage.getItem('pms_device_name');if(s&&s.trim()){if(n)n.value=s;return s.trim();}}catch(e){}var id=localStorage.getItem('pms_device_id');if(!id){id='appareil-'+Math.random().toString(36).slice(2,8);localStorage.setItem('pms_device_id',id);}return id;}
-function fbReady(){ return FIREBASE_CONFIG.apiKey && !String(FIREBASE_CONFIG.apiKey).includes('COLLE_'); }
-function fbInit(){ if(!fbReady()) return false; try{ if(!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG); return true; }catch(e){ syncSetStatus('Config Firebase invalide : '+e.message); return false; } }
-function fbDoc(){ return firebase.firestore().collection('pms').doc(fbUser.uid); }
-function syncPushDebounced(){if(!syncActive||!fbUser)return;clearTimeout(syncTimer);syncTimer=setTimeout(syncPushNow,1000);}
-async function syncPushNow(){
-  if(!syncActive||!fbUser){syncSetStatus('Connecte-toi d’abord au compte cloud Firebase.');return;}
-  try{
-    var raw=localStorage.getItem('pms_indian_v1'); if(!raw){syncSetStatus('Rien à envoyer pour le moment.');return;}
-    var payload=JSON.parse(raw); var ts=Date.now(); syncLastRemote=ts; syncSetLastRemote(ts);
-    await fbDoc().set({payload:payload, updated_at:ts, device:syncDeviceId()}, {merge:true});
-    syncSetStatus('✅ Envoyé Firebase PMS à '+new Date(ts).toLocaleTimeString('fr-FR')+' depuis '+syncDeviceId()+'.');
-  }catch(e){syncSetStatus('❌ Envoi échoué : '+e.message);}
-}
-/* CORRIGE listener : ne recharge plus si une modale est ouverte (sinon tu perdais ce que tu tapais). Un seul reload, débouncé. */
-let _reloadTimer=null;
-function startFbListener(){
-  if(fbUnsub) fbUnsub();
-  fbUnsub = fbDoc().onSnapshot(function(snap){
-    if(!snap.exists || syncPulling) return;
-    try{
-      var v=snap.data()||{}; if(!v.updated_at) return;
-      if(v.device===syncDeviceId()) return;
-      var newRaw=JSON.stringify(v.payload||{}); var curRaw=localStorage.getItem('pms_indian_v1');
-      syncLastRemote=v.updated_at; syncSetLastRemote(v.updated_at);
-      if(newRaw===curRaw) return;
-      localStorage.setItem('pms_indian_v1', newRaw);
-      if(document.getElementById('overlay').classList.contains('show')){ syncSetStatus('⬇ Modifications reçues — elles s’appliqueront quand tu fermeras la fenêtre.'); return; }
-      syncSetStatus('⬇ Modifications reçues de '+(v.device||'un autre appareil')+' — rechargement…');
-      clearTimeout(_reloadTimer); _reloadTimer=setTimeout(function(){location.reload();},600);
-    }catch(e){}
-  }, function(){});
-}
-async function syncSignUp(){
-  try{
-    if(!fbInit()) throw new Error('Config Firebase manquante.');
-    var email=(document.getElementById('syncEmail').value||'').trim(), pw=document.getElementById('syncPassword').value||'';
-    if(!email||pw.length<6) throw new Error('E-mail + mot de passe cloud de 6 caractères minimum.');
-    var cred=await firebase.auth().createUserWithEmailAndPassword(email,pw);
-    fbUser=cred.user; syncActive=true; syncSetStatus('Compte créé : '+email+' — synchronisation…'); startFbListener(); await syncPushNow();
-  }catch(e){ syncSetStatus('❌ '+e.message); }
-}
-async function syncLogin(){
-  try{
-    if(!fbInit()) throw new Error('Config Firebase manquante.');
-    var email=(document.getElementById('syncEmail').value||'').trim(), pw=document.getElementById('syncPassword').value||'';
-    if(!email||!pw) throw new Error('Saisis ton e-mail et ton mot de passe cloud.');
-    var cred=await firebase.auth().signInWithEmailAndPassword(email,pw);
-    fbUser=cred.user; syncActive=true; syncSetStatus('Connecté Firebase : '+email+' — récupération…'); startFbListener();
-    var snap=await fbDoc().get();
-    if(snap.exists){ var v=snap.data()||{}; if(v.payload && Object.keys(v.payload).length){ localStorage.setItem('pms_indian_v1', JSON.stringify(v.payload)); syncLastRemote=v.updated_at||Date.now(); syncSetLastRemote(syncLastRemote); location.reload(); return; } }
-    await syncPushNow();
-  }catch(e){ syncSetStatus('❌ '+e.message); }
-}
-function syncActivate(){ syncLogin(); }
-async function syncPull(){ /* temps réel via onSnapshot, gardé pour compatibilité — ne recharge plus tout seul */ }
-async function syncDeactivate(){
-  try{ if(fbInit()) await firebase.auth().signOut(); }catch(e){}
-  syncActive=false; fbUser=null; if(fbUnsub){fbUnsub();fbUnsub=null;}
-  syncSetStatus('Déconnecté du cloud. Tes données restent enregistrées sur cet appareil.');
-}
-(function syncAutoStart(){
-  if(!fbInit()){ syncSetStatus('Config Firebase manquante. En attendant : local + offline.'); return; }
-  firebase.auth().onAuthStateChanged(function(u){
-    if(u){ fbUser=u; syncActive=true; syncSetStatus('🔄 Connecté Firebase : '+u.email+' — synchro PMS active'); startFbListener(); }
-    else { fbUser=null; syncActive=false; }
-  });
-})();
-/* CORRIGE : SUPPRIME visibilitychange + online qui faisaient syncPull() -> reload à chaque retour sur l'onglet.
-   Le listener onSnapshot suffit. En ligne, on pousse juste les modifs locales en attente. */
-window.addEventListener('online',function(){if(syncActive){syncPushNow();}});
-/* CORRIGE : UN SEUL register sw.js, sans reload automatique sur activation (c'était la boucle de reload). */
-if('serviceWorker' in navigator){ window.addEventListener('load',function(){ if(location.protocol==='https:'||location.hostname==='localhost'){ navigator.serviceWorker.register('./sw.js').then(function(reg){ setInterval(function(){try{reg.update();}catch(e){}},6*60*60*1000); }).catch(function(){}); } }); }
+/* ===== SYNCHRONISATION DESINSTALLEE : 100% LOCAL, SANS FIREBASE, SANS CLOUD ===== */
+function syncQueuePush(){}
 /* ===== CODE DE PROTECTION : AJOUT / MODIFICATION / SUPPRESSION ===== */
 function needCode(label){
   if(!lockCode) return true;
@@ -499,9 +416,8 @@ function needCode(label){
   var _editTask=editTask; editTask=function(){ if(!needCode('modifier cette tâche'))return; return _editTask.apply(this,arguments); };
   var _deleteTask=deleteTask; deleteTask=function(){ if(!needCode('supprimer cette tâche'))return; return _deleteTask.apply(this,arguments); };
 })();
-try{var _sd=document.getElementById('syncDevice');var _saved=localStorage.getItem('pms_device_name')||'';if(_sd&&_saved)_sd.value=_saved;if(_sd)_sd.addEventListener('input',function(){try{localStorage.setItem('pms_device_name',_sd.value.trim());}catch(e){}});}catch(e){}
 lockStatus();
 </script>
-<div id="offlineBadge" style="position:fixed;bottom:10px;left:10px;z-index:9999;background:#111827;color:#fff;padding:8px 12px;border-radius:20px;font-size:13px;font-weight:700;display:none">📴 Hors ligne — tes données seront synchronisées au retour de la connexion</div>
+<div id="offlineBadge" style="position:fixed;bottom:10px;left:10px;z-index:9999;background:#111827;color:#fff;padding:8px 12px;border-radius:20px;font-size:13px;font-weight:700;display:none">📴 Hors ligne — données enregistrées sur cet appareil</div>
 <script>(function(){function majBadge(){var b=document.getElementById('offlineBadge');if(!b)return;b.style.display=navigator.onLine?'none':'block';}window.addEventListener('online',majBadge);window.addEventListener('offline',majBadge);majBadge();})();</script>
 </body></html>
