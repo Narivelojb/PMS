@@ -45,10 +45,9 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head><body>
 <header>
-<div class="hrow"><h1>PMS</h1><div class="pms-datetime" style="margin-left:auto;margin-top:0"><span id="pmsDateTime">—</span></div></div>
-<div class="hrow" style="margin-top:10px"><div style="display:flex;gap:8px"><span class="gearwrap"><button class="gearbtn" id="gearBtn" title="Paramètres" onclick="toggleGear(event)">⚙</button><div class="gearmenu" id="gearMenu"><button class="primary" onclick="closeGear();exportCSV()">⬇ Export CSV</button><button class="ghost" onclick="closeGear();window.print()">🖨 Imprimer / PDF</button><button class="ghost" onclick="closeGear();toggleSyncPanel()">🔄 Synchronisation</button><button class="ghost" onclick="closeGear();toggleLockPanel()">🔒 Code de protection</button><button class="ghost danger" onclick="closeGear();resetAll()">↩ Réinitialiser</button></div></span><button class="ghost" title="Modifier / Renommer cet appareil" onclick="renameEq(DATA[currentTab].id)" style="padding:8px 12px">✏</button><button class="ghost" title="Ajouter une tâche à cet appareil" onclick="addTask(DATA[currentTab].id)" style="padding:8px 12px">➕</button><button class="ghost" title="Supprimer cet appareil" style="border-color:#7f1d1d;color:#fca5a5;padding:8px 12px" onclick="deleteEquipment(DATA[currentTab].id)">🗑</button><button onclick="addEquipment()" title="Ajouter un appareil" style="font-size:22px;line-height:1;padding:8px 16px;border-radius:12px">+</button></div><div class="top"><div class="card click" id="card-all" onclick="showAlertList('all')"><b id="cTotal">—</b><i>TÂCHES TOTALES</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="card-late" onclick="showAlertList('late')"><b id="cLate" style="color:#f87171">—</b><i>EN RETARD</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="card-soon" onclick="showAlertList('soon')"><b id="cSoon" style="color:#fbbf24">—</b><i>À SURVEILLER</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="card-done" onclick="showAlertList('done')"><b id="cDone" style="color:#4ade80">—</b><i>FAITES (SESSION)</i><span class="hint">👆 Cliquer = voir la liste</span></div></div></div>
+<div class="hrow"><h1>PMS</h1><div class="pms-datetime" style="margin-left:auto;margin-top:0"><span id="pmsDateTime">—</span><span id="syncPill" style="background:#f59e0b;color:#fff;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:800;white-space:nowrap">● Connexion…</span></div></div>
+<div class="hrow" style="margin-top:10px"><div style="display:flex;gap:8px"><span class="gearwrap"><button class="gearbtn" id="gearBtn" title="Paramètres" onclick="toggleGear(event)">⚙</button><div class="gearmenu" id="gearMenu"><button class="primary" onclick="closeGear();exportCSV()">⬇ Export CSV</button><button class="ghost" onclick="closeGear();window.print()">🖨 Imprimer / PDF</button><button class="ghost" onclick="closeGear();toggleLockPanel()">🔒 Code de protection</button><button class="ghost danger" onclick="closeGear();resetAll()">↩ Réinitialiser</button></div></span><button class="ghost" title="Modifier / Renommer cet appareil" onclick="renameEq(DATA[currentTab].id)" style="padding:8px 12px">✏</button><button class="ghost" title="Ajouter une tâche à cet appareil" onclick="addTask(DATA[currentTab].id)" style="padding:8px 12px">➕</button><button class="ghost" title="Supprimer cet appareil" style="border-color:#7f1d1d;color:#fca5a5;padding:8px 12px" onclick="deleteEquipment(DATA[currentTab].id)">🗑</button><button onclick="addEquipment()" title="Ajouter un appareil" style="font-size:22px;line-height:1;padding:8px 16px;border-radius:12px">+</button></div><div class="top"><div class="card click" id="card-all" onclick="showAlertList('all')"><b id="cTotal">—</b><i>TÂCHES TOTALES</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="card-late" onclick="showAlertList('late')"><b id="cLate" style="color:#f87171">—</b><i>EN RETARD</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="card-soon" onclick="showAlertList('soon')"><b id="cSoon" style="color:#fbbf24">—</b><i>À SURVEILLER</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="card-done" onclick="showAlertList('done')"><b id="cDone" style="color:#4ade80">—</b><i>FAITES (SESSION)</i><span class="hint">👆 Cliquer = voir la liste</span></div></div></div>
 <div class="hrow" style="margin-top:10px"><select id="eqSelect" class="bigselect" onchange="currentTab=Number(this.value);render()"></select><div class="top"><div class="card click" id="eqCard-late" onclick="showEqList('late')"><b id="eqKpiLate" style="color:#f87171">—</b><i>EN RETARD</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="eqCard-soon" onclick="showEqList('soon')"><b id="eqKpiSoon" style="color:#fbbf24">—</b><i>À SURVEILLER</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="eqCard-ok" onclick="showEqList('ok')"><b id="eqKpiOk" style="color:#4ade80">—</b><i>OK</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card" title="Compteur actuel — cliquer pour modifier"><input id="eqKpiHoursInput" type="number" onchange="currents[DATA[currentTab].id]=Number(this.value);save();render()" style="width:100%;font-size:22px;font-weight:800;background:transparent;border:none;color:#fff;padding:0;text-align:left;outline:none" placeholder="—"></div></div></div>
-<div class="syncpanel noprint" id="syncPanel"><h3 style="margin:0 0 8px">🔄 Synchronisation Firebase — même projet que Stock</h3><div class="muted" style="margin-bottom:10px">Projet <b>stock-8e896</b>, collection séparée <b>pms</b> : Stock et PMS ne se mélangent pas. Utilise le <b>même compte e-mail / mot de passe cloud</b> que pour Stock sur les 2 appareils.</div><label class="small">E-mail du compte cloud</label><input id="syncEmail" type="email" placeholder="vous@exemple.com" style="margin-bottom:10px"><label class="small">Mot de passe du compte cloud</label><input id="syncPassword" type="password" placeholder="Mot de passe Firebase" style="margin-bottom:10px"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><input id="syncDevice" placeholder="Nom auto — tu n’as plus besoin de taper ici" style="flex:1;min-width:160px"><button onclick="syncSignUp()">✅ Créer le compte</button><button onclick="syncLogin()">🔑 Se connecter</button><button class="ghost" onclick="syncPushNow()">⬆ Envoyer maintenant</button><button class="ghost" style="border-color:#7f1d1d;color:#fca5a5" onclick="syncDeactivate()">⛔ Déconnecter</button></div><div class="small" id="syncStatus" style="margin-top:10px">Synchro désactivée.</div></div>
 <div class="syncpanel noprint" id="lockPanel"><h3 style="margin:0 0 8px">🔒 Code de protection</h3><div class="muted" style="margin-bottom:10px">Quand un code est défini, il est demandé avant <b>d'ajouter, modifier ou supprimer un appareil ou une tâche</b>. Valider une tâche faite, changer le compteur et consulter l'historique restent libres.</div><div class="small" id="lockStatus" style="margin-bottom:10px">—</div><label class="small">Code actuel (obligatoire seulement si un code existe déjà)</label><input id="lockCurrent" type="password" inputmode="numeric" autocomplete="off" placeholder="Code actuel" style="margin-bottom:10px"><label class="small">Nouveau code</label><input id="lockNew" type="password" inputmode="numeric" autocomplete="off" placeholder="Nouveau code, ex : 1234" style="margin-bottom:10px"><div style="display:flex;gap:8px;flex-wrap:wrap"><button onclick="saveLockCode()">✅ Enregistrer le code</button><button class="ghost" style="border-color:#7f1d1d;color:#fca5a5" onclick="removeLockCode()">🔓 Supprimer le code</button><button class="ghost" onclick="toggleLockPanel()">✕ Fermer</button></div></div></header>
 <div class="wrap">
 <div class="toolbar noprint"><input id="q" placeholder="🔍 Rechercher une tâche, ex: fuel filter, turbo, oil…" style="flex:1;min-width:220px">
@@ -129,7 +128,6 @@ function showAlertList(type){eqView=null;alertView=(alertView===type?null:type);
 function showEqList(status){alertView=null;eqView=(eqView===status?null:status);render();setTimeout(()=>{const el=document.getElementById('alertList');if(el&&eqView)el.scrollIntoView({behavior:'smooth',block:'start'});},60);}
 function toggleGear(e){e.stopPropagation();document.getElementById('gearMenu').classList.toggle('open');}
 function closeGear(){const m=document.getElementById('gearMenu');if(m)m.classList.remove('open');}
-function toggleSyncPanel(){const p=document.getElementById('syncPanel');if(p){p.classList.toggle('open');if(p.classList.contains('open'))p.scrollIntoView({behavior:'smooth',block:'start'});}}
 function toggleLockPanel(){const p=document.getElementById('lockPanel');if(p){p.classList.toggle('open');if(p.classList.contains('open')){lockStatus();p.scrollIntoView({behavior:'smooth',block:'start'});}}}
 function lockStatus(){var el=document.getElementById('lockStatus');if(el)el.textContent=lockCode?'🔒 Protection activée : un code est demandé pour ajouter, modifier ou supprimer un appareil ou une tâche.':'🔓 Aucun code pour le moment : tout le monde peut ajouter, modifier ou supprimer.';}
 function saveLockCode(){var cur=(document.getElementById('lockCurrent').value||'');var nw=(document.getElementById('lockNew').value||'').trim();if(lockCode&&cur!==lockCode){alert('❌ Code actuel incorrect.');return;}if(!nw){alert('Mets un nouveau code.');return;}lockCode=nw;save();document.getElementById('lockCurrent').value='';document.getElementById('lockNew').value='';lockStatus();alert('✅ Code enregistré.');}
@@ -200,19 +198,19 @@ let syncCfg=null, syncActive=false, syncTimer=null, syncPulling=false, fbUnsub=n
 function syncGetLastRemote(){try{return Number(localStorage.getItem('pms_sync_last_remote')||0)||0;}catch(e){return 0;}}
 function syncSetLastRemote(v){try{localStorage.setItem('pms_sync_last_remote',String(v));}catch(e){}}
 let syncLastRemote=syncGetLastRemote();
-function syncSetStatus(msg){var el=document.getElementById('syncStatus');if(el)el.textContent=msg;}
-function syncDeviceId(){try{var n=document.getElementById('syncDevice');if(n&&n.value&&n.value.trim()){try{localStorage.setItem('pms_device_name',n.value.trim());}catch(e){}return n.value.trim();}var s=localStorage.getItem('pms_device_name');if(s&&s.trim()){if(n)n.value=s;return s.trim();}}catch(e){}var id=localStorage.getItem('pms_device_id');if(!id){id='appareil-'+Math.random().toString(36).slice(2,8);localStorage.setItem('pms_device_id',id);}return id;}
+function syncSetStatus(msg){var el=document.getElementById('syncPill');if(!el)return;var low=String(msg||'').toLowerCase();if(!navigator.onLine){el.textContent='● Hors ligne';el.style.background='#6b7280';return;}if(low.indexOf('synchronis')>=0||low.indexOf('envoy')>=0||low.indexOf('connect')>=0){el.textContent='● Synchronisé ✓';el.style.background='#059669';}else if(low.indexOf('❌')>=0||low.indexOf('erreur')>=0||low.indexOf('échoué')>=0||low.indexOf('manquante')>=0){el.textContent='● Hors ligne';el.style.background='#dc2626';}else{el.textContent='● Connexion…';el.style.background='#f59e0b';}}
+function syncDeviceId(){try{var s=localStorage.getItem('pms_device_name');if(s&&s.trim())return s.trim();}catch(e){}var id=localStorage.getItem('pms_device_id');if(!id){id='appareil-'+Math.random().toString(36).slice(2,8);try{localStorage.setItem('pms_device_id',id);}catch(e){}}return id;}
 function fbReady(){ return FIREBASE_CONFIG.apiKey && !String(FIREBASE_CONFIG.apiKey).includes('COLLE_'); }
 function fbInit(){ if(!fbReady()) return false; try{ if(!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG); return true; }catch(e){ syncSetStatus('Config Firebase invalide : '+e.message); return false; } }
-function fbDoc(){ return firebase.firestore().collection('pms').doc(fbUser.uid); }
+function fbDoc(){ return firebase.firestore().collection('pms').doc('pms-principal'); }
 function syncPushDebounced(){if(!syncActive||!fbUser)return;clearTimeout(syncTimer);syncTimer=setTimeout(syncPushNow,3000);}
 async function syncPushNow(){
-  if(!syncActive||!fbUser){syncSetStatus('Connecte-toi d’abord au compte cloud Firebase.');return;}
+  if(!syncActive||!fbUser){return;}
   try{
-    var raw=localStorage.getItem('pms_indian_v1'); if(!raw){syncSetStatus('Rien à envoyer pour le moment.');return;}
+    var raw=localStorage.getItem('pms_indian_v1'); if(!raw){return;}
     var payload=JSON.parse(raw); var ts=Date.now(); syncLastRemote=ts; syncSetLastRemote(ts);
     await fbDoc().set({payload:payload, updated_at:ts, device:syncDeviceId()}, {merge:true});
-    syncSetStatus('✅ Envoyé Firebase PMS à '+new Date(ts).toLocaleTimeString('fr-FR')+' depuis '+syncDeviceId()+'.');
+    syncSetStatus('✅ Synchronisé');
   }catch(e){syncSetStatus('❌ Envoi échoué : '+e.message);}
 }
 function applyRemoteSilently(payload){
@@ -244,48 +242,23 @@ function startFbListener(){
       if(newRaw===curRaw) return;
       localStorage.setItem('pms_indian_v1', newRaw);
       if(document.getElementById('overlay') && document.getElementById('overlay').classList.contains('show')){
-        syncSetStatus('⬇ Modifications reçues — elles s’appliqueront quand tu fermeras la fenêtre.');
+        syncSetStatus('⬇ Modifications reçues');
         return;
       }
       try{ applyRemoteSilently(v.payload||{}); }catch(e){}
-      syncSetStatus('✅ Synchronisé à '+new Date().toLocaleTimeString('fr-FR')+' depuis '+(v.device||'un autre appareil')+'.');
+      syncSetStatus('✅ Synchronisé');
     }catch(e){}
   }, function(){});
 }
-async function syncSignUp(){
-  try{
-    if(!fbInit()) throw new Error('Config Firebase manquante.');
-    var email=(document.getElementById('syncEmail').value||'').trim(), pw=document.getElementById('syncPassword').value||'';
-    if(!email||pw.length<6) throw new Error('E-mail + mot de passe cloud de 6 caractères minimum.');
-    var cred=await firebase.auth().createUserWithEmailAndPassword(email,pw);
-    fbUser=cred.user; syncActive=true; syncSetStatus('Compte créé : '+email+' — synchronisation…'); startFbListener(); await syncPushNow();
-  }catch(e){ syncSetStatus('❌ '+e.message); }
-}
-async function syncLogin(){
-  try{
-    if(!fbInit()) throw new Error('Config Firebase manquante.');
-    var email=(document.getElementById('syncEmail').value||'').trim(), pw=document.getElementById('syncPassword').value||'';
-    if(!email||!pw) throw new Error('Saisis ton e-mail et ton mot de passe cloud.');
-    var cred=await firebase.auth().signInWithEmailAndPassword(email,pw);
-    fbUser=cred.user; syncActive=true; syncSetStatus('Connecté Firebase : '+email+' — récupération…'); startFbListener();
-    var snap=await fbDoc().get();
-    if(snap.exists){ var v=snap.data()||{}; if(v.payload && Object.keys(v.payload).length){ localStorage.setItem('pms_indian_v1', JSON.stringify(v.payload)); syncLastRemote=v.updated_at||Date.now(); syncSetLastRemote(syncLastRemote); location.reload(); return; } }
-    await syncPushNow();
-  }catch(e){ syncSetStatus('❌ '+e.message); }
-}
-async function syncDeactivate(){
-  try{ if(fbInit()) await firebase.auth().signOut(); }catch(e){}
-  syncActive=false; fbUser=null; if(fbUnsub){fbUnsub();fbUnsub=null;}
-  syncSetStatus('Déconnecté du cloud. Tes données restent enregistrées sur cet appareil.');
-}
 (function syncAutoStart(){
-  if(!fbInit()){ syncSetStatus('Config Firebase manquante. En attendant : local + offline.'); return; }
-  firebase.auth().onAuthStateChanged(function(u){
-    if(u){ fbUser=u; syncActive=true; syncSetStatus('🔄 Connecté Firebase : '+u.email+' — synchro PMS active'); startFbListener(); }
-    else { fbUser=null; syncActive=false; }
+  if(!fbInit()){ syncSetStatus('Config Firebase manquante.'); return; }
+  firebase.auth().onAuthStateChanged(async function(u){
+    if(u){ fbUser=u; syncActive=true; syncSetStatus('🔄 Connecté — synchro PMS active'); startFbListener(); }
+    else { fbUser=null; syncActive=false; try{ await firebase.auth().signInAnonymously(); }catch(e){ syncSetStatus('Auth anonyme non activée dans Firebase > Authentication'); } }
   });
 })();
-window.addEventListener('online',function(){if(syncActive){setTimeout(function(){syncPushNow();},3000);}});
+window.addEventListener('online',function(){var el=document.getElementById('syncPill');if(el){el.textContent='● Connexion…';el.style.background='#f59e0b';} if(syncActive){setTimeout(function(){syncPushNow();},3000);}});
+window.addEventListener('offline',function(){var el=document.getElementById('syncPill');if(el){el.textContent='● Hors ligne';el.style.background='#6b7280';}});
 if('serviceWorker' in navigator){ window.addEventListener('load',function(){ if(location.protocol==='https:'||location.hostname==='localhost'){ navigator.serviceWorker.register('sw.js',{scope:'./'}).then(function(reg){ setInterval(function(){try{reg.update();}catch(e){}},6*60*60*1000); }).catch(function(){}); } }); }
 function needCode(label){
   if(!lockCode) return true;
@@ -302,9 +275,6 @@ function needCode(label){
   var _editTask=editTask; editTask=function(){ if(!needCode('modifier cette tâche'))return; return _editTask.apply(this,arguments); };
   var _deleteTask=deleteTask; deleteTask=function(){ if(!needCode('supprimer cette tâche'))return; return _deleteTask.apply(this,arguments); };
 })();
-try{var _sd=document.getElementById('syncDevice');var _saved=localStorage.getItem('pms_device_name')||'';if(_sd&&_saved)_sd.value=_saved;if(_sd)_sd.addEventListener('input',function(){try{localStorage.setItem('pms_device_name',_sd.value.trim());}catch(e){}});}catch(e){}
 lockStatus();
 </script>
-<div id="offlineBadge" style="position:fixed;bottom:10px;left:10px;z-index:9999;background:#111827;color:#fff;padding:8px 12px;border-radius:20px;font-size:13px;font-weight:700;display:none">📴 Hors ligne — tes données seront synchronisées au retour de la connexion</div>
-<script>(function(){function majBadge(){var b=document.getElementById('offlineBadge');if(!b)return;b.style.display=navigator.onLine?'none':'block';}window.addEventListener('online',majBadge);window.addEventListener('offline',majBadge);majBadge();})();</script>
 </body></html>
