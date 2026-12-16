@@ -39,6 +39,46 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700}
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:99;display:none;align-items:center;justify-content:center;padding:16px}.overlay.show{display:flex}.modal{background:#16213d;border:1px solid #38bdf8;border-radius:16px;padding:20px;width:100%;max-width:420px}.modal h3{margin:0 0 12px}.modal label{font-size:12px;color:#94a3b8;display:block;margin:10px 0 4px}.modal input{width:100%;font-size:16px}.modal .row{display:flex;gap:10px;margin-top:16px}.modal .row button{flex:1}
 @media(max-width:700px){table{font-size:12px}.hideM{display:none}}
 @media print{header,.toolbar,.tabs,.noprint{display:none}body{background:#fff;color:#000}.panel{background:#fff;border-color:#ccc}td,th{color:#000}}
+/* LISIBILITE PMS - TOUTE L'APPLI, SOMBRE + CLAIR */
+body{color-scheme:dark}
+.badge.ok{color:#bbf7d0!important}.badge.soon{color:#fde68a!important}.badge.late{color:#fecaca!important}.badge.done{color:#bfdbfe!important}
+body.clair{color-scheme:light;background:#eef2f5!important;color:#0f172a!important}
+body.clair header{background:#fff!important;border-color:#cbd5e1!important}
+body.clair .card{background:#fff!important;border-color:#cbd5e1!important}
+body.clair .card i{color:#475569!important}
+body.clair .card .hint{color:#0284c7!important}
+body.clair input,body.clair select,body.clair button.ghost{background:#fff!important;color:#0f172a!important;border-color:#94a3b8!important}
+body.clair button{background:#0284c7!important;color:#fff!important;border-color:#0284c7!important}
+body.clair button.danger{background:#b91c1c!important;color:#fff!important}
+body.clair .tab{background:#fff!important;color:#0f172a!important;border-color:#94a3b8!important}
+body.clair .tab.on{background:#0284c7!important;color:#fff!important}
+body.clair .panel{background:#fff!important;border-color:#cbd5e1!important}
+body.clair .muted,body.clair .small{color:#475569!important}
+body.clair th{color:#475569!important;border-color:#cbd5e1!important}
+body.clair thead th{background:#e2e8f0!important;box-shadow:0 2px 0 #cbd5e1!important}
+body.clair td{border-color:#e2e8f0!important}
+body.clair .bar{background:#e2e8f0!important}
+body.clair .gearbtn{background:#e2e8f0!important;color:#0f172a!important;border-color:#94a3b8!important}
+body.clair .gearmenu{background:#fff!important;border-color:#cbd5e1!important;box-shadow:0 12px 30px rgba(0,0,0,.15)!important}
+body.clair .gearmenu button.danger,body.clair button[style*="#fca5a5"]{color:#b91c1c!important;border-color:#fecaca!important;background:#fff!important}
+body.clair .pms-datetime{color:#0f172a!important}
+body.clair .syncpanel{background:#fff!important;border-color:#cbd5e1!important}
+body.clair .syncpanel textarea,body.clair .syncpanel input{background:#fff!important;color:#0f172a!important;border-color:#94a3b8!important}
+body.clair select.bigselect{background:#fff!important;color:#0f172a!important;border-color:#94a3b8!important}
+body.clair .modal{background:#fff!important;border-color:#0284c7!important}
+body.clair .modal label{color:#475569!important}
+body.clair .modal input{background:#fff!important;color:#0f172a!important;border-color:#94a3b8!important}
+body.clair #eqKpiHoursInput{color:#0f172a!important}
+body.clair .badge.ok{background:#dcfce7!important;color:#14532d!important}
+body.clair .badge.soon{background:#fef3c7!important;color:#92400e!important}
+body.clair .badge.late{background:#fee2e2!important;color:#7f1d1d!important}
+body.clair .badge.done{background:#dbeafe!important;color:#1e40af!important}
+body.clair b[style*="#f87171"]{color:#b91c1c!important}
+body.clair b[style*="#fbbf24"]{color:#92400e!important}
+body.clair b[style*="#4ade80"]{color:#15803d!important}
+body.clair input::placeholder{color:#64748b!important;opacity:1}
+body.clair #syncPill{color:#fff!important}
+@media print{body,body.clair{background:#fff!important;color:#000!important}body *,body.clair *{background:#fff!important;color:#000!important;border-color:#cbd5e1!important;box-shadow:none!important;text-shadow:none!important}body.clair .badge,body .badge{background:#fff!important;color:#000!important;border:1px solid #000!important}}
 </style><link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="icon-192.png"><meta name="theme-color" content="#0b1220">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -46,7 +86,7 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700}
 </head><body>
 <header>
 <div class="hrow"><h1>PMS</h1><div class="pms-datetime" style="margin-left:auto;margin-top:0"><span id="pmsDateTime">—</span><span id="syncPill" style="background:#f59e0b;color:#fff;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:800;white-space:nowrap">● Connexion…</span></div></div>
-<div class="hrow" style="margin-top:10px"><div style="display:flex;gap:8px"><span class="gearwrap"><button class="gearbtn" id="gearBtn" title="Paramètres" onclick="toggleGear(event)">⚙</button><div class="gearmenu" id="gearMenu"><button class="primary" onclick="closeGear();exportCSV()">⬇ Export CSV</button><button class="ghost" onclick="closeGear();window.print()">🖨 Imprimer / PDF</button><button class="ghost" onclick="closeGear();toggleLockPanel()">🔒 Code de protection</button><button class="ghost danger" onclick="closeGear();resetAll()">↩ Réinitialiser</button></div></span><button class="ghost" title="Modifier / Renommer cet appareil" onclick="renameEq(DATA[currentTab].id)" style="padding:8px 12px">✏</button><button class="ghost" title="Ajouter une tâche à cet appareil" onclick="addTask(DATA[currentTab].id)" style="padding:8px 12px">➕</button><button class="ghost" title="Supprimer cet appareil" style="border-color:#7f1d1d;color:#fca5a5;padding:8px 12px" onclick="deleteEquipment(DATA[currentTab].id)">🗑</button><button onclick="addEquipment()" title="Ajouter un appareil" style="font-size:22px;line-height:1;padding:8px 16px;border-radius:12px">+</button></div><div class="top"><div class="card click" id="card-all" onclick="showAlertList('all')"><b id="cTotal">—</b><i>TÂCHES TOTALES</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="card-late" onclick="showAlertList('late')"><b id="cLate" style="color:#f87171">—</b><i>EN RETARD</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="card-soon" onclick="showAlertList('soon')"><b id="cSoon" style="color:#fbbf24">—</b><i>À SURVEILLER</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="card-done" onclick="showAlertList('done')"><b id="cDone" style="color:#4ade80">—</b><i>FAITES (SESSION)</i><span class="hint">👆 Cliquer = voir la liste</span></div></div></div>
+<div class="hrow" style="margin-top:10px"><div style="display:flex;gap:8px"><span class="gearwrap"><button class="gearbtn" id="gearBtn" title="Paramètres" onclick="toggleGear(event)">⚙</button><div class="gearmenu" id="gearMenu"><button class="primary" onclick="closeGear();exportCSV()">⬇ Export CSV</button><button class="ghost" onclick="closeGear();window.print()">🖨 Imprimer / PDF</button><button class="ghost" onclick="closeGear();toggleLockPanel()">🔒 Code de protection</button><button class="ghost danger" onclick="closeGear();resetAll()">↩ Réinitialiser</button></div></span><button class="ghost" title="Modifier / Renommer cet appareil" onclick="renameEq(DATA[currentTab].id)" style="padding:8px 12px">✏</button><button class="ghost" title="Ajouter une tâche à cet appareil" onclick="addTask(DATA[currentTab].id)" style="padding:8px 12px">➕</button><button class="ghost" title="Supprimer cet appareil" style="border-color:#7f1d1d;color:#fca5a5;padding:8px 12px" onclick="deleteEquipment(DATA[currentTab].id)">🗑</button><button onclick="addEquipment()" title="Ajouter un appareil" style="font-size:22px;line-height:1;padding:8px 16px;border-radius:12px">+</button><button class="ghost" title="Thème sombre / clair" onclick="basculerThemePMS()" style="padding:8px 12px">🌙 Thème</button></div><div class="top"><div class="card click" id="card-all" onclick="showAlertList('all')"><b id="cTotal">—</b><i>TÂCHES TOTALES</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="card-late" onclick="showAlertList('late')"><b id="cLate" style="color:#f87171">—</b><i>EN RETARD</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="card-soon" onclick="showAlertList('soon')"><b id="cSoon" style="color:#fbbf24">—</b><i>À SURVEILLER</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="card-done" onclick="showAlertList('done')"><b id="cDone" style="color:#4ade80">—</b><i>FAITES (SESSION)</i><span class="hint">👆 Cliquer = voir la liste</span></div></div></div>
 <div class="hrow" style="margin-top:10px"><select id="eqSelect" class="bigselect" onchange="currentTab=Number(this.value);render()"></select><div class="top"><div class="card click" id="eqCard-late" onclick="showEqList('late')"><b id="eqKpiLate" style="color:#f87171">—</b><i>EN RETARD</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="eqCard-soon" onclick="showEqList('soon')"><b id="eqKpiSoon" style="color:#fbbf24">—</b><i>À SURVEILLER</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card click" id="eqCard-ok" onclick="showEqList('ok')"><b id="eqKpiOk" style="color:#4ade80">—</b><i>OK</i><span class="hint">👆 Cliquer = voir la liste</span></div><div class="card" title="Compteur actuel — cliquer pour modifier"><input id="eqKpiHoursInput" type="number" onchange="currents[DATA[currentTab].id]=Number(this.value);save();render()" style="width:100%;font-size:22px;font-weight:800;background:transparent;border:none;color:#fff;padding:0;text-align:left;outline:none" placeholder="—"></div></div></div>
 <div class="syncpanel noprint" id="lockPanel"><h3 style="margin:0 0 8px">🔒 Code de protection</h3><div class="muted" style="margin-bottom:10px">Quand un code est défini, il est demandé avant <b>d'ajouter, modifier ou supprimer un appareil ou une tâche</b>. Valider une tâche faite, changer le compteur et consulter l'historique restent libres.</div><div class="small" id="lockStatus" style="margin-bottom:10px">—</div><label class="small">Code actuel (obligatoire seulement si un code existe déjà)</label><input id="lockCurrent" type="password" inputmode="numeric" autocomplete="off" placeholder="Code actuel" style="margin-bottom:10px"><label class="small">Nouveau code</label><input id="lockNew" type="password" inputmode="numeric" autocomplete="off" placeholder="Nouveau code, ex : 1234" style="margin-bottom:10px"><div style="display:flex;gap:8px;flex-wrap:wrap"><button onclick="saveLockCode()">✅ Enregistrer le code</button><button class="ghost" style="border-color:#7f1d1d;color:#fca5a5" onclick="removeLockCode()">🔓 Supprimer le code</button><button class="ghost" onclick="toggleLockPanel()">✕ Fermer</button></div></div></header>
 <div class="wrap">
@@ -276,5 +316,10 @@ function needCode(label){
   var _deleteTask=deleteTask; deleteTask=function(){ if(!needCode('supprimer cette tâche'))return; return _deleteTask.apply(this,arguments); };
 })();
 lockStatus();
+</script>
+<script>
+function appliquerThemePMS(){try{document.body.classList.toggle('clair',localStorage.getItem('pms_theme')==='clair')}catch(e){}}
+function basculerThemePMS(){try{localStorage.setItem('pms_theme',localStorage.getItem('pms_theme')==='clair'?'sombre':'clair')}catch(e){}appliquerThemePMS();}
+appliquerThemePMS();
 </script>
 </body></html>
